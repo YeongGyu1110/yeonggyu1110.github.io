@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reflow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet" />
+    <style>
+        :root {
+            --paper: #f3efe6;
+            --ink: #1b1a17;
+            --mute: #8c8579;
+            --accent: #e5432a;
+            --rule: #1b1a17;
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--paper);
+            color: var(--ink);
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin: 0 var(--m, 48px);
+            padding: 22px 0 12px;
+            border-bottom: 3px solid var(--rule);
+        }
+
+        .mast {
+            display: flex;
+            align-items: baseline;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        .mast h1 {
+            margin: 0;
+            font-family: 'Noto Serif KR', serif;
+            font-weight: 900;
+            font-size: clamp(38px, 6vw, 76px);
+            line-height: 0.9;
+            letter-spacing: -0.04em;
+        }
+
+        .mast h1 span {
+            color: var(--accent);
+        }
+
+        .issue {
+            font-size: 11px;
+            line-height: 1.6;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--mute);
+        }
+
+        .issue b {
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+
+        .controls button {
+            font: 500 10.5px 'JetBrains Mono', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--ink);
+            background: transparent;
+            border: 1px solid var(--ink);
+            padding: 6px 9px;
+            cursor: pointer;
+        }
+
+        .controls button.on {
+            background: var(--ink);
+            color: var(--paper);
+        }
+
+        .controls button.xr.on {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        .stage {
+            position: relative;
+            min-height: 0;
+        }
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 var(--m, 48px);
+            padding: 8px 0 14px;
+            border-top: 1px solid var(--rule);
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--mute);
+            font-feature-settings: 'tnum' 1;
+        }
+
+        footer b {
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        @media (max-width: 760px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .controls {
+                justify-content: flex-start;
+            }
+
+            footer .hint {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="mast">
+            <h1>Reflow<span>.</span></h1>
+            <div class="issue"><b>Vol. 03</b> — 움직이는 장애물을 피해<br />매 프레임 다시 짜이는 조판</div>
+        </div>
+        <div class="controls">
+            <button type="button" id="bJustify" class="on">양끝 맞춤</button>
+            <button type="button" id="bHang" class="on">문장부호 내밀기</button>
+            <button type="button" id="bCols">단 auto</button>
+            <button type="button" id="bSmaller">가−</button>
+            <button type="button" id="bBigger">가+</button>
+            <button type="button" id="bXray" class="xr">x-ray</button>
+        </div>
+    </header>
+
+    <div class="stage" id="stage"><canvas id="page"></canvas></div>
+
+    <footer>
+        <span id="stats">—</span>
+        <span class="hint"><b>drag</b> &amp; throw shapes · <b>space</b> pause · <b>x</b> x-ray · <b>j</b> justify · <b>h</b> hang</span>
+    </footer>
+
+    <script>
+        /* =========================================================
+         * 실시간 리플로우 조판
+         *  - 줄 하나를 놓을 때마다 그 줄 높이에서 장애물(원, 얼룩, 인용 상자, 드롭캡)이
+         *    가리는 가로 구간을 구해 단의 폭에서 빼고, 남은 빈 구간마다 어절을 채운다
+         *  - 원은 식으로, 얼룩은 윤곽 다각형의 꼭짓점과 수평선 교점으로 가로 범위를 구한다
+         *  - 양끝 맞춤은 남는 폭을 어절 사이에 나누고, 너무 벌어지면 글자 사이에도 조금 나눈다
+         *  - 줄 끝 마침표, 쉼표, 닫는 따옴표는 단 바깥으로 내밀어 끝선이 곧게 보이게 한다(광학 여백)
+         *  - 어절 폭은 캐시하므로 매 프레임 전체를 다시 짜도 1ms 안팎이다
+         * ========================================================= */
+
+        const TEXT = [
+            '글은 그릇의 모양을 닮는다. 종이 위의 글자는 오랫동안 네모난 틀 안에서만 흘렀다. 활판 인쇄공은 한 줄을 짤 때마다 활자를 하나씩 집어 식자 막대에 끼우고, 줄 끝이 맞지 않으면 낱말 사이에 얇은 금속 조각을 끼워 넣어 폭을 맞췄다. 양끝 맞춤이란 결국 남는 공간을 어디에 숨길지 정하는 일이었고, 좋은 조판공은 그 공간을 눈에 띄지 않게 고르게 나누는 사람이었다.',
+            '화면으로 옮겨 온 글은 훨씬 자유로워 보이지만, 사실 대부분의 웹 페이지는 여전히 네모 안에 갇혀 있다. 브라우저는 글을 상자에 붓고, 상자의 폭이 정해지면 줄바꿈도 정해진다. 둥근 그림 옆으로 글을 흐르게 하는 shape-outside 같은 속성이 생겼지만, 그것도 모양이 가만히 있을 때의 이야기다. 장애물이 움직이기 시작하면 매 프레임 모든 줄을 다시 짜야 한다.',
+            '이 페이지는 그 일을 직접 한다. 줄 하나를 놓을 때마다 그 줄이 지나가는 높이에서 원과 얼룩과 인용 상자가 차지하는 가로 구간을 구하고, 단의 폭에서 그 구간을 빼서 남은 빈 구간들을 얻는다. 빈 구간이 너무 좁으면 건너뛰고, 넉넉하면 그 안에 어절을 하나씩 채운다. 장애물 양옆으로 공간이 남으면 왼쪽을 먼저 채우고 오른쪽으로 넘어간다. 이 과정을 위에서 아래로, 단에서 단으로 반복하면 한 페이지가 된다. 지금 이 문단도 방금 그렇게 놓였다.',
+            '한국어 줄바꿈에는 영어와 다른 규칙이 있다. 띄어쓰기 단위인 어절을 깨지 않고 넘기면 읽기 편하지만, 그만큼 줄 끝에 남는 공간이 커진다. 그래서 낱말 사이 간격을 넓히는 것만으로 모자랄 때는 글자 사이에도 아주 조금씩 공간을 나눠 준다. 또 마침표나 쉼표, 닫는 괄호는 줄의 맨 앞에 오면 안 되고, 여는 괄호는 줄의 맨 끝에 홀로 남으면 안 된다. 일본 조판에서 금칙 처리라고 부르는 규칙인데, 부호를 앞뒤 낱말에 붙여 한 덩어리로 다루면 저절로 지켜진다.',
+            '문장 부호에는 한 가지 더 섬세한 문제가 있다. 줄 끝의 마침표는 획이 작아서, 글자와 똑같이 단의 끝선에 맞추면 오히려 안쪽으로 파여 보인다. 그래서 좋은 조판은 마침표와 쉼표를 단 바깥으로 살짝 내민다. “광학 여백 맞춤”이라고 부르는 이 기법을 켜고 끄면서 오른쪽 끝선을 비교해 보면, 내민 쪽이 더 곧게 보인다는 것을 알 수 있다.',
+            '원을 끌어서 던져 보라. 글은 물처럼 갈라졌다가 다시 모인다. 한 페이지를 다시 짜는 데 걸리는 시간은 대개 1밀리초 남짓이다. 측정한 글자 폭은 어절 단위로 기억해 두고, 장애물과 줄의 교차는 원이라면 식 하나로, 얼룩처럼 구불거리는 모양이라면 윤곽 다각형의 꼭짓점과 수평선의 교점으로 구한다. 계산이 가볍기 때문에 매 프레임 전부를 새로 짜도 충분하다.',
+            '엑스레이를 켜면 이 과정이 그대로 보인다. 옅게 칠한 띠는 각 줄에서 글이 들어갈 수 있었던 빈 구간이고, 빗금은 너무 좁아서 건너뛴 구간이며, 점선은 장애물의 실제 모양에 여백을 더한 경계다. 글자 크기를 바꾸거나 단 수를 바꾸면 줄의 높이와 폭이 함께 바뀌고, 같은 글이 전혀 다른 모양으로 다시 흐른다.',
+            '결국 조판은 제약 조건을 푸는 일이다. 정해진 폭, 정해진 줄 간격, 깨면 안 되는 낱말과 부호의 규칙 사이에서 가장 덜 어색한 배치를 찾는다. 옛 조판공이 손끝으로 내리던 판단을 지금은 몇 줄의 코드가 매 프레임 내린다. 그래도 목표는 같다. 읽는 사람이 이 모든 계산을 눈치채지 못하게 하는 것.',
+        ];
+        const QUOTE = '“남는 공간을 어디에 숨길 것인가. 조판은 그 질문에 대한 대답이다.”';
+
+        const HANG_FULL = new Set(['.', ',', '、', '。']);
+        const HANG_HALF = new Set(['”', '’', '」', '』', ')']);
+
+        /* ---------------------------------------------------------
+         * 상태
+         * --------------------------------------------------------- */
+        const state = { justify: true, hang: true, xray: false, cols: 0, size: 0, paused: false };
+        const cv = document.getElementById('page');
+        const ctx = cv.getContext('2d');
+        const stage = document.getElementById('stage');
+        let W = 0, H = 0, DPR = 1, S = 1;
+        let fontPx = 17, lineH = 28, spaceW = 4, spaceNative = 4, FONT = '', margin = 48, gap = 32, colsN = 3, colW = 300;
+        // 캔버스 글자/어절 간격 속성이 있으면 줄 단위로 한 번에 그린다 (없으면 어절마다 그린다)
+        const FAST = 'letterSpacing' in ctx && 'wordSpacing' in ctx;
+        let areaTop = 0, areaBot = 0;
+        const paras = TEXT.map((p) => p.split(' '));
+
+        /* ---------------------------------------------------------
+         * 글자 폭 캐시
+         * --------------------------------------------------------- */
+        let cache = new Map();
+        function measure(s) {
+            let w = cache.get(s);
+            if (w === undefined) {
+                w = ctx.measureText(s).width;
+                cache.set(s, w);
+            }
+            return w;
+        }
+        // 줄 끝에서 단 바깥으로 내밀 수 있는 폭
+        function hangOf(word) {
+            if (!state.hang) return 0;
+            const last = word[word.length - 1];
+            if (HANG_FULL.has(last)) return measure(last);
+            if (HANG_HALF.has(last)) return measure(last) * 0.6;
+            return 0;
+        }
+
+        /* ---------------------------------------------------------
+         * 장애물
+         * --------------------------------------------------------- */
+        const circle = { kind: 'circle', x: 0, y: 0, r: 120, vx: 34, vy: 22, pad: 14 };
+        const blob = { kind: 'blob', x: 0, y: 0, R: 80, vx: -26, vy: 30, pad: 12, pts: new Float32Array(72 * 2), minY: 0, maxY: 0 };
+        const quote = { kind: 'rect', x: 0, y: 0, w: 260, h: 120, pad: 14, lines: [], qPx: 22 };
+        const dropcap = { kind: 'rect', x: 0, y: 0, w: 0, h: 0, pad: 0, on: true };
+        const movers = [circle, blob];
+        const draggables = [quote, blob, circle];
+        let placed = false;
+
+        function updateBlob(t) {
+            const n = blob.pts.length / 2;
+            let minY = Infinity, maxY = -Infinity;
+            for (let k = 0; k < n; k++) {
+                const a = (k / n) * Math.PI * 2;
+                const r = blob.R * (1 + 0.09 * Math.sin(3 * a + t * 1.3) + 0.06 * Math.sin(5 * a - t * 0.9) + 0.05 * Math.sin(2 * a + t * 0.6));
+                const x = blob.x + Math.cos(a) * r, y = blob.y + Math.sin(a) * r * 0.92;
+                blob.pts[k * 2] = x;
+                blob.pts[k * 2 + 1] = y;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+            blob.minY = minY;
+            blob.maxY = maxY;
+        }
+
+        // 띠 [yT, yB]에서 장애물이 가리는 가로 구간들 (여백 포함)
+        function blockedBy(o, yT, yB, out) {
+            const p = o.pad;
+            if (o.kind === 'circle') {
+                const R = o.r + p;
+                if (yB < o.y - R || yT > o.y + R) return;
+                const yy = Math.min(Math.max(o.y, yT), yB);
+                const half = Math.sqrt(Math.max(0, R * R - (yy - o.y) * (yy - o.y)));
+                out.push([o.x - half, o.x + half]);
+            } else if (o.kind === 'blob') {
+                const t0 = yT - p, t1 = yB + p;
+                if (t1 < o.minY || t0 > o.maxY) return;
+                // 띠 안에 든 꼭짓점 + 띠 경계와 변의 교점 → 가로 범위 (거의 볼록하므로 한 구간으로 충분)
+                let lo = Infinity, hi = -Infinity;
+                const pts = o.pts, n = pts.length / 2;
+                for (let k = 0; k < n; k++) {
+                    const x1 = pts[k * 2], y1 = pts[k * 2 + 1];
+                    const k2 = (k + 1) % n, x2 = pts[k2 * 2], y2 = pts[k2 * 2 + 1];
+                    if (y1 >= t0 && y1 <= t1) { if (x1 < lo) lo = x1; if (x1 > hi) hi = x1; }
+                    for (const yy of [t0, t1]) {
+                        if ((y1 - yy) * (y2 - yy) < 0) {
+                            const x = x1 + ((yy - y1) * (x2 - x1)) / (y2 - y1);
+                            if (x < lo) lo = x;
+                            if (x > hi) hi = x;
+                        }
+                    }
+                }
+                if (lo <= hi) out.push([lo - p, hi + p]);
+            } else {
+                if (o.w <= 0) return;
+                if (yB <= o.y - p || yT >= o.y + o.h + p) return;
+                out.push([o.x - p, o.x + o.w + p]);
+            }
+        }
+
+        function freeIntervals(x0, x1, yT, yB) {
+            const blocked = [];
+            blockedBy(circle, yT, yB, blocked);
+            blockedBy(blob, yT, yB, blocked);
+            blockedBy(quote, yT, yB, blocked);
+            if (dropcap.on) blockedBy(dropcap, yT, yB, blocked);
+            blocked.sort((a, b) => a[0] - b[0]);
+            const free = [];
+            let cur = x0;
+            for (const [a, b] of blocked) {
+                if (b <= cur || a >= x1) continue;
+                if (a > cur) free.push([cur, Math.min(a, x1)]);
+                cur = Math.max(cur, b);
+                if (cur >= x1) break;
+            }
+            if (cur < x1) free.push([cur, x1]);
+            return free;
+        }
+
+        /* ---------------------------------------------------------
+         * 기하 / 크기
+         * --------------------------------------------------------- */
+        function resize() {
+            const r = stage.getBoundingClientRect();
+            const oldW = W, oldH = H;
+            W = r.width;
+            H = r.height;
+            DPR = Math.min(2, window.devicePixelRatio || 1);
+            cv.width = Math.round(W * DPR);
+            cv.height = Math.round(H * DPR);
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            margin = Math.round(Math.min(56, Math.max(16, W * 0.04)));
+            document.documentElement.style.setProperty('--m', `${margin}px`);
+            S = Math.min(1.25, Math.max(0.55, Math.min(W, H * 1.4) / 1100));
+            if (placed && oldW > 0) {
+                // 비율 좌표로 옮겨 창 크기가 바뀌어도 장면을 유지한다
+                for (const o of [circle, blob, quote]) {
+                    o.x *= W / oldW;
+                    o.y *= H / oldH;
+                }
+            }
+            configure();
+        }
+
+        function configure() {
+            const autoCols = W >= 1080 ? 3 : W >= 700 ? 2 : 1;
+            colsN = state.cols || autoCols;
+            gap = colsN > 1 ? Math.round(Math.max(24, W * 0.025)) : 0;
+            colW = (W - margin * 2 - gap * (colsN - 1)) / colsN;
+            const base = Math.max(14.5, Math.min(19, W / 76));
+            fontPx = Math.round(base * Math.pow(1.12, state.size) * 2) / 2;
+            lineH = Math.round(fontPx * 1.72);
+            FONT = `400 ${fontPx}px "Noto Serif KR", serif`;
+            ctx.font = FONT;
+            cache = new Map();
+            spaceNative = measure(' ');
+            spaceW = spaceNative * 1.05;
+            areaTop = 22;
+            areaBot = H - 14;
+
+            circle.r = 118 * S;
+            blob.R = 78 * S;
+            // 인용 상자: 단 폭에 맞춰 줄을 나눈다
+            quote.w = Math.min(colW * 0.86, 300 * Math.max(0.8, S));
+            quote.qPx = Math.round(fontPx * 1.32);
+            ctx.font = `700 ${quote.qPx}px "Noto Serif KR", serif`;
+            quote.lines = [];
+            let line = '';
+            for (const word of QUOTE.split(' ')) {
+                const test = line ? `${line} ${word}` : word;
+                if (ctx.measureText(test).width > quote.w && line) { quote.lines.push(line); line = word; }
+                else line = test;
+            }
+            if (line) quote.lines.push(line);
+            quote.h = quote.lines.length * quote.qPx * 1.45 + 34;
+            ctx.font = FONT;
+
+            // 드롭캡: 세 줄 높이의 첫 글자
+            dropcap.x = margin;
+            dropcap.y = areaTop;
+            dropcap.size = lineH * 2 + fontPx * 1.02;
+            ctx.font = `900 ${dropcap.size}px "Noto Serif KR", serif`;
+            dropcap.w = ctx.measureText(TEXT[0][0]).width + fontPx * 0.5;
+            dropcap.h = lineH * 3 - 4;
+            ctx.font = FONT;
+
+            if (!placed) {
+                circle.x = margin + colW * (colsN > 1 ? 1.0 : 0.6) + gap * 0.5;
+                circle.y = areaTop + (areaBot - areaTop) * 0.36;
+                blob.x = W - margin - colW * 0.45;
+                blob.y = areaTop + (areaBot - areaTop) * 0.68;
+                quote.x = margin + (colsN > 2 ? colW * 2 + gap * 2 : colsN > 1 ? colW + gap : 0) + (colW - quote.w) / 2;
+                quote.y = areaTop + (areaBot - areaTop) * (colsN > 2 ? 0.12 : 0.62);
+                placed = true;
+            }
+            clampAll();
+        }
+
+        function clampAll() {
+            const x0 = margin, x1 = W - margin;
+            circle.x = Math.min(Math.max(circle.x, x0 + circle.r * 0.4), x1 - circle.r * 0.4);
+            circle.y = Math.min(Math.max(circle.y, areaTop + circle.r * 0.4), areaBot - circle.r * 0.4);
+            blob.x = Math.min(Math.max(blob.x, x0 + blob.R * 0.4), x1 - blob.R * 0.4);
+            blob.y = Math.min(Math.max(blob.y, areaTop + blob.R * 0.4), areaBot - blob.R * 0.4);
+            quote.x = Math.min(Math.max(quote.x, x0), x1 - quote.w);
+            quote.y = Math.min(Math.max(quote.y, areaTop), areaBot - quote.h);
+        }
+
+        /* ---------------------------------------------------------
+         * 조판
+         * --------------------------------------------------------- */
+        let lines = [];         // { x, y, w, words: [{ s, w }], last, indent, hang }
+        let freeBands = [];     // x-ray용 { x, y, w, used }
+        let overflow = 0;
+
+        function layout() {
+            lines = [];
+            freeBands = [];
+            // 이보다 좁은 틈은 한두 글자만 덩그러니 남으므로 건너뛴다
+            const minSeg = fontPx * 5;
+            let p = 0, wi = 0, paraStart = true;
+            // 드롭캡 첫 글자는 빼고 시작한다
+            const first = paras[0].slice();
+            first[0] = first[0].slice(1);
+            const P = (i) => (i === 0 && dropcap.on ? first : paras[i]);
+
+            outer: for (let c = 0; c < colsN; c++) {
+                const cx0 = margin + c * (colW + gap), cx1 = cx0 + colW;
+                for (let y = areaTop; y + lineH <= areaBot; y += lineH) {
+                    if (p >= paras.length) break outer;
+                    const segs = freeIntervals(cx0, cx1, y, y + lineH);
+                    for (const [sx, ex] of segs) {
+                        const segW = ex - sx;
+                        if (segW < minSeg) {
+                            freeBands.push({ x: sx, y, w: segW, used: false });
+                            continue;
+                        }
+                        const words = P(p);
+                        const indent = paraStart && !(p === 0 && dropcap.on) ? fontPx : 0;
+                        const avail = segW - indent;
+                        let natural = 0, i = wi;
+                        const out = [];
+                        while (i < words.length) {
+                            const w = measure(words[i]);
+                            const add = (out.length ? spaceW : 0) + w;
+                            if (natural + add - hangOf(words[i]) > avail) break;
+                            natural += add;
+                            out.push({ s: words[i], w });
+                            i++;
+                        }
+                        // 단 전체 폭에도 안 들어가는 어절은 그냥 놓는다 (무한 반복 방지)
+                        if (!out.length && segW >= colW - 1) {
+                            out.push({ s: words[i], w: measure(words[i]) });
+                            natural = out[0].w;
+                            i++;
+                        }
+                        freeBands.push({ x: sx, y, w: segW, used: out.length > 0 });
+                        if (!out.length) continue;
+                        const last = i >= words.length;
+                        lines.push({ x: sx, y, w: segW, words: out, natural, last, indent, hang: hangOf(out[out.length - 1].s) });
+                        wi = i;
+                        paraStart = false;
+                        if (last) {
+                            p++;
+                            wi = 0;
+                            paraStart = true;
+                            break;  // 다음 문단은 다음 줄에서 시작
+                        }
+                    }
+                }
+            }
+            overflow = 0;
+            for (let k = p; k < paras.length; k++) overflow += paras[k].slice(k === p ? wi : 0).join(' ').length;
+            return p >= paras.length;
+        }
+
+        /* ---------------------------------------------------------
+         * 그리기
+         * --------------------------------------------------------- */
+        function drawText() {
+            ctx.font = FONT;
+            ctx.fillStyle = '#1b1a17';
+            ctx.textBaseline = 'alphabetic';
+            const base = lineH * 0.68;
+            let spaced = 0;
+            for (const L of lines) {
+                const n = L.words.length;
+                let extra = 0, ls = 0;
+                if (state.justify && !L.last && n > 1) {
+                    // 내밀 수 있는 부호 폭만큼 오른쪽 끝을 바깥으로
+                    let slack = L.w - L.indent - L.natural + L.hang;
+                    const loose = spaceW * 1.25 * (n - 1);
+                    if (slack > loose) {
+                        // 어절 사이가 너무 벌어지면 일부를 글자 사이로 (자간 최대 0.06em)
+                        const chars = L.words.reduce((a, w) => a + w.s.length, 0);
+                        ls = Math.min(fontPx * 0.06, (slack - loose) / Math.max(1, chars - n));
+                        slack -= ls * (chars - n);
+                        spaced++;
+                    }
+                    extra = slack / (n - 1);
+                    // 장애물 옆 좁은 구간처럼 그래도 너무 성기면 억지로 펴지 않고 왼끝 맞춤으로 둔다
+                    if (extra > fontPx * 1.1) { extra = 0; ls = 0; spaced--; }
+                }
+                let x = L.x + L.indent;
+                const y = L.y + base;
+                if (FAST) {
+                    // 한 줄을 fillText 한 번으로: 어절 사이와 글자 사이 간격은 캔버스 간격 속성으로 준다
+                    // (letterSpacing은 공백과 어절 끝 글자 뒤에도 붙으므로 그만큼 어절 간격에서 뺀다)
+                    ctx.letterSpacing = `${ls}px`;
+                    ctx.wordSpacing = `${spaceW - spaceNative + extra - ls * 2}px`;
+                    ctx.fillText(L.words.map((w) => w.s).join(' '), x, y);
+                    continue;
+                }
+                for (let k = 0; k < n; k++) {
+                    const w = L.words[k];
+                    if (ls > 0) {
+                        for (const ch of w.s) {
+                            ctx.fillText(ch, x, y);
+                            x += measure(ch) + ls;
+                        }
+                        x -= ls;
+                    } else {
+                        ctx.fillText(w.s, x, y);
+                        x += w.w;
+                    }
+                    x += spaceW + extra;
+                }
+            }
+            if (FAST) {
+                ctx.letterSpacing = '0px';
+                ctx.wordSpacing = '0px';
+            }
+            return spaced;
+        }
+
+        function drawDropcap() {
+            if (!dropcap.on) return;
+            ctx.font = `900 ${dropcap.size}px "Noto Serif KR", serif`;
+            ctx.fillStyle = '#e5432a';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(TEXT[0][0], dropcap.x, dropcap.y + lineH * 2 + lineH * 0.68);
+        }
+
+        function drawObstacles(t) {
+            // 원: 스위스 포스터 같은 붉은 원
+            ctx.fillStyle = '#e5432a';
+            ctx.beginPath();
+            ctx.arc(circle.x, circle.y, circle.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f3efe6';
+            ctx.font = `500 ${Math.round(10.5 * Math.max(0.9, S))}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText('DRAG · THROW', circle.x, circle.y - 4);
+            ctx.fillText(`r = ${Math.round(circle.r)}px`, circle.x, circle.y + 12);
+            ctx.textAlign = 'left';
+
+            // 얼룩: 먹
+            ctx.fillStyle = '#1b1a17';
+            ctx.beginPath();
+            const pts = blob.pts, n = pts.length / 2;
+            ctx.moveTo((pts[0] + pts[(n - 1) * 2]) / 2, (pts[1] + pts[(n - 1) * 2 + 1]) / 2);
+            for (let k = 0; k < n; k++) {
+                const k2 = (k + 1) % n;
+                ctx.quadraticCurveTo(pts[k * 2], pts[k * 2 + 1], (pts[k * 2] + pts[k2 * 2]) / 2, (pts[k * 2 + 1] + pts[k2 * 2 + 1]) / 2);
+            }
+            ctx.fill();
+
+            // 인용 상자: 위아래 괘선 + 굵은 인용문
+            ctx.fillStyle = '#1b1a17';
+            ctx.fillRect(quote.x, quote.y, quote.w, 3);
+            ctx.fillRect(quote.x, quote.y + quote.h - 1, quote.w, 1);
+            ctx.font = `700 ${quote.qPx}px "Noto Serif KR", serif`;
+            quote.lines.forEach((l, i) => ctx.fillText(l, quote.x, quote.y + 18 + quote.qPx * (1.05 + i * 1.45)));
+            ctx.font = `500 10px "JetBrains Mono", monospace`;
+            ctx.fillStyle = '#8c8579';
+            ctx.fillText('PULL QUOTE — DRAG ME', quote.x, quote.y + quote.h - 9);
+        }
+
+        function drawXray() {
+            ctx.save();
+            for (const b of freeBands) {
+                ctx.fillStyle = b.used ? 'rgba(229,67,42,0.08)' : 'rgba(229,67,42,0.0)';
+                ctx.fillRect(b.x, b.y + 2, b.w, lineH - 4);
+                if (!b.used) {
+                    // 좁아서 건너뛴 구간은 빗금
+                    ctx.strokeStyle = 'rgba(229,67,42,0.55)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    for (let x = b.x - lineH; x < b.x + b.w; x += 6) {
+                        ctx.moveTo(Math.max(b.x, x), b.y + 2 + Math.max(0, b.x - x));
+                        ctx.lineTo(Math.min(b.x + b.w, x + lineH - 4), b.y + 2 + Math.min(lineH - 4, b.x + b.w - x));
+                    }
+                    ctx.stroke();
+                }
+            }
+            // 줄 상자 왼쪽 끝 표시
+            ctx.fillStyle = 'rgba(229,67,42,0.9)';
+            for (const L of lines) ctx.fillRect(L.x - 3, L.y + lineH * 0.3, 2, lineH * 0.4);
+
+            // 장애물 여백 경계
+            ctx.strokeStyle = '#e5432a';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(circle.x, circle.y, circle.r + circle.pad, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeRect(quote.x - quote.pad, quote.y - quote.pad, quote.w + quote.pad * 2, quote.h + quote.pad * 2);
+            if (dropcap.on) ctx.strokeRect(dropcap.x, dropcap.y, dropcap.w, dropcap.h);
+            ctx.beginPath();
+            const pts = blob.pts, n = pts.length / 2;
+            for (let k = 0; k <= n; k++) {
+                const kk = k % n;
+                const dx = pts[kk * 2] - blob.x, dy = pts[kk * 2 + 1] - blob.y, l = Math.hypot(dx, dy) || 1;
+                const x = pts[kk * 2] + (dx / l) * blob.pad, y = pts[kk * 2 + 1] + (dy / l) * blob.pad;
+                k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 단 경계
+            ctx.strokeStyle = 'rgba(27,26,23,0.25)';
+            for (let c = 0; c < colsN; c++) {
+                const cx0 = margin + c * (colW + gap);
+                ctx.strokeRect(cx0 + 0.5, areaTop + 0.5, colW - 1, areaBot - areaTop - 1);
+            }
+            ctx.restore();
+        }
+
+        /* ---------------------------------------------------------
+         * 드래그 / 던지기
+         * --------------------------------------------------------- */
+        let drag = null;  // { o, dx, dy, hist: [{x,y,t}] }
+
+        function hit(o, x, y) {
+            if (o.kind === 'circle') return Math.hypot(x - o.x, y - o.y) < o.r;
+            if (o.kind === 'blob') return Math.hypot(x - o.x, y - o.y) < o.R * 1.05;
+            return x >= o.x && x <= o.x + o.w && y >= o.y - 6 && y <= o.y + o.h;
+        }
+
+        function localXY(e) {
+            const r = cv.getBoundingClientRect();
+            return [e.clientX - r.left, e.clientY - r.top];
+        }
+
+        cv.addEventListener('pointerdown', (e) => {
+            const [x, y] = localXY(e);
+            const o = draggables.find((d) => hit(d, x, y));
+            if (!o) return;
+            drag = { o, dx: x - o.x, dy: y - o.y, hist: [{ x, y, t: performance.now() }] };
+            cv.setPointerCapture(e.pointerId);
+            cv.style.cursor = 'grabbing';
+            if (o.vx !== undefined) { o.vx = 0; o.vy = 0; }
+        });
+        cv.addEventListener('pointermove', (e) => {
+            const [x, y] = localXY(e);
+            if (!drag) {
+                cv.style.cursor = draggables.some((d) => hit(d, x, y)) ? 'grab' : 'default';
+                return;
+            }
+            drag.o.x = x - drag.dx;
+            drag.o.y = y - drag.dy;
+            const now = performance.now();
+            drag.hist.push({ x, y, t: now });
+            while (drag.hist.length > 2 && now - drag.hist[0].t > 90) drag.hist.shift();
+            clampAll();
+        });
+        const endDrag = () => {
+            if (!drag) return;
+            const o = drag.o, h = drag.hist;
+            if (o.vx !== undefined && h.length > 1) {
+                // 놓기 직전 90ms의 속도로 던진다
+                const a = h[0], b = h[h.length - 1], dt = Math.max(16, b.t - a.t) / 1000;
+                o.vx = Math.max(-1600, Math.min(1600, (b.x - a.x) / dt));
+                o.vy = Math.max(-1600, Math.min(1600, (b.y - a.y) / dt));
+            }
+            drag = null;
+            cv.style.cursor = 'grab';
+        };
+        cv.addEventListener('pointerup', endDrag);
+        cv.addEventListener('pointercancel', endDrag);
+
+        /* ---------------------------------------------------------
+         * 물리: 던진 속도는 서서히 순항 속도로 돌아오고, 벽과 서로에게 튕긴다
+         * --------------------------------------------------------- */
+        // 원(반지름 r)과 사각형의 가장 가까운 점으로 밀어내고 법선 방향 속도를 뒤집는다
+        function collideRect(o, rc) {
+            const r = (o.kind === 'circle' ? o.r : o.R) + 6;
+            const qx = Math.min(Math.max(o.x, rc.x), rc.x + rc.w);
+            const qy = Math.min(Math.max(o.y, rc.y), rc.y + rc.h);
+            let nx = o.x - qx, ny = o.y - qy, d = Math.hypot(nx, ny);
+            if (d >= r) return;
+            if (d < 1e-3) {
+                // 중심이 사각형 안: 가장 가까운 변 쪽으로 꺼낸다
+                const sides = [[o.x - rc.x, -1, 0], [rc.x + rc.w - o.x, 1, 0], [o.y - rc.y, 0, -1], [rc.y + rc.h - o.y, 0, 1]];
+                sides.sort((a, b) => a[0] - b[0]);
+                [, nx, ny] = sides[0];
+                o.x += nx * (sides[0][0] + r);
+                o.y += ny * (sides[0][0] + r);
+            } else {
+                nx /= d;
+                ny /= d;
+                o.x += nx * (r - d);
+                o.y += ny * (r - d);
+            }
+            const vn = o.vx * nx + o.vy * ny;
+            if (vn < 0) {
+                o.vx -= 1.8 * vn * nx;
+                o.vy -= 1.8 * vn * ny;
+            }
+        }
+
+        function physics(dt) {
+            if (state.paused) return;
+            const cruise = 24 * S;
+            for (const o of movers) {
+                if (drag && drag.o === o) continue;
+                let sp = Math.hypot(o.vx, o.vy);
+                if (sp < 0.01) { const a = Math.random() * Math.PI * 2; o.vx = Math.cos(a); o.vy = Math.sin(a); sp = 1; }
+                const k = 1 - Math.exp(-dt * 0.9);
+                const scale = 1 + (cruise / sp - 1) * k;
+                o.vx *= scale;
+                o.vy *= scale;
+                o.x += o.vx * dt;
+                o.y += o.vy * dt;
+                const r = o.kind === 'circle' ? o.r : o.R;
+                const x0 = margin + r * 0.4, x1 = W - margin - r * 0.4;
+                const y0 = areaTop + r * 0.4, y1 = areaBot - r * 0.4;
+                if (o.x < x0) { o.x = x0; o.vx = Math.abs(o.vx) * 0.8; }
+                if (o.x > x1) { o.x = x1; o.vx = -Math.abs(o.vx) * 0.8; }
+                if (o.y < y0) { o.y = y0; o.vy = Math.abs(o.vy) * 0.8; }
+                if (o.y > y1) { o.y = y1; o.vy = -Math.abs(o.vy) * 0.8; }
+            }
+            // 인용 상자와 드롭캡에는 겹치지 않고 튕겨 나간다
+            for (const o of movers) {
+                if (drag && drag.o === o) continue;
+                collideRect(o, quote);
+                if (dropcap.on) collideRect(o, dropcap);
+            }
+            // 원과 얼룩 충돌 (둘 다 원으로 근사, 같은 질량의 탄성 충돌)
+            const dx = blob.x - circle.x, dy = blob.y - circle.y, d = Math.hypot(dx, dy) || 1;
+            const minD = circle.r + blob.R + 6;
+            if (d < minD) {
+                const nx = dx / d, ny = dy / d, push = minD - d;
+                const cDrag = drag && drag.o === circle, bDrag = drag && drag.o === blob;
+                if (!cDrag && !bDrag) { circle.x -= nx * push / 2; circle.y -= ny * push / 2; blob.x += nx * push / 2; blob.y += ny * push / 2; }
+                else if (cDrag) { blob.x += nx * push; blob.y += ny * push; }
+                else { circle.x -= nx * push; circle.y -= ny * push; }
+                const rel = (blob.vx - circle.vx) * nx + (blob.vy - circle.vy) * ny;
+                if (rel < 0) {
+                    circle.vx += rel * nx; circle.vy += rel * ny;
+                    blob.vx -= rel * nx; blob.vy -= rel * ny;
+                }
+            }
+        }
+
+        /* ---------------------------------------------------------
+         * 컨트롤
+         * --------------------------------------------------------- */
+        const $ = (id) => document.getElementById(id);
+        function toggle(key, btn) {
+            state[key] = !state[key];
+            $(btn).classList.toggle('on', state[key]);
+        }
+        $('bJustify').addEventListener('click', () => toggle('justify', 'bJustify'));
+        $('bHang').addEventListener('click', () => toggle('hang', 'bHang'));
+        $('bXray').addEventListener('click', () => toggle('xray', 'bXray'));
+        $('bCols').addEventListener('click', () => {
+            state.cols = (state.cols + 1) % 4;
+            $('bCols').textContent = `단 ${state.cols || 'auto'}`;
+            configure();
+        });
+        $('bSmaller').addEventListener('click', () => { state.size = Math.max(-3, state.size - 1); configure(); });
+        $('bBigger').addEventListener('click', () => { state.size = Math.min(4, state.size + 1); configure(); });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === ' ') { e.preventDefault(); state.paused = !state.paused; }
+            else if (e.key === 'x' || e.key === 'X') toggle('xray', 'bXray');
+            else if (e.key === 'j' || e.key === 'J') toggle('justify', 'bJustify');
+            else if (e.key === 'h' || e.key === 'H') toggle('hang', 'bHang');
+            else if (e.key === '-') $('bSmaller').click();
+            else if (e.key === '=' || e.key === '+') $('bBigger').click();
+        });
+
+        /* ---------------------------------------------------------
+         * 루프
+         * --------------------------------------------------------- */
+        const statsEl = $('stats');
+        let last = performance.now(), time = 0, layoutMs = 0, drawMs = 0, statT = 0;
+
+        function frame(now) {
+            const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000));
+            last = now;
+            if (!state.paused) time += dt;
+            physics(dt);
+            updateBlob(time);
+
+            // 프레임의 첫 캔버스 호출은 이전 프레임 GPU 작업을 기다릴 수 있어 측정 구간 밖에서 한다
+            ctx.font = FONT;
+            const t0 = performance.now();
+            const fits = layout();
+            const t1 = performance.now();
+            layoutMs += (t1 - t0 - layoutMs) * 0.1;
+
+            ctx.clearRect(0, 0, W, H);
+            if (state.xray) drawXray();
+            const spaced = drawText();
+            drawDropcap();
+            drawObstacles(time);
+            drawMs += (performance.now() - t1 - drawMs) * 0.1;
+
+            if (now - statT > 200) {
+                statT = now;
+                statsEl.innerHTML =
+                    `lines <b>${lines.length}</b> · layout <b>${layoutMs.toFixed(2)}ms</b> · draw <b>${drawMs.toFixed(1)}ms</b> · ` +
+                    `letter-spaced <b>${spaced}</b> · ` +
+                    (fits ? '<b>fits</b>' : `overflow <b>${overflow}</b> chars`) +
+                    (state.paused ? ' · <b>paused</b>' : '');
+            }
+            requestAnimationFrame(frame);
+        }
+
+        const allText = TEXT.join('') + QUOTE + 'DRAGTHROW';
+        Promise.all([
+            document.fonts.load(`400 17px "Noto Serif KR"`, allText),
+            document.fonts.load(`700 17px "Noto Serif KR"`, QUOTE),
+            document.fonts.load(`900 17px "Noto Serif KR"`, TEXT[0][0] + 'Reflow'),
+            document.fonts.load(`500 11px "JetBrains Mono"`, 'DRAG THROW'),
+        ]).catch(() => {}).finally(() => {
+            resize();
+            new ResizeObserver(() => resize()).observe(stage);
+            requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
+        });
+    </script>
+</body>
+</html>
