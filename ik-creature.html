@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Procedural Creature</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=IBM+Plex+Mono:wght@400;500&display=block" rel="stylesheet" />
+    <style>
+        :root {
+            --paper: #ebe5d6;
+            --ink: #1d1b17;
+            --mute: #8a8273;
+            --accent: #c8442a;
+            --rule: rgba(29, 27, 23, 0.07);
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* 표본 도판 느낌의 모눈 종이 */
+        body {
+            background-color: var(--paper);
+            background-image:
+                linear-gradient(var(--rule) 1px, transparent 1px),
+                linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-position: -1px -1px;
+            color: var(--ink);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        .caption {
+            position: fixed;
+            font-size: 11px;
+            line-height: 1.6;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--mute);
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .caption b {
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        .tl {
+            top: 20px;
+            left: 24px;
+        }
+
+        .tl .title {
+            display: block;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: 34px;
+            line-height: 1;
+            letter-spacing: 0;
+            text-transform: none;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .tl .latin {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 17px;
+            letter-spacing: 0.01em;
+            text-transform: none;
+            color: var(--ink);
+        }
+
+        .tr {
+            top: 22px;
+            right: 24px;
+            text-align: right;
+            font-feature-settings: 'tnum' 1;
+        }
+
+        .bl {
+            left: 24px;
+            bottom: 20px;
+        }
+
+        .controls {
+            position: fixed;
+            right: 24px;
+            bottom: 20px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .controls button {
+            font: 500 11px 'IBM Plex Mono', monospace;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--ink);
+            background: transparent;
+            border: 1px solid var(--ink);
+            padding: 7px 10px;
+            cursor: pointer;
+        }
+
+        .controls button.on {
+            background: var(--ink);
+            color: var(--paper);
+        }
+
+        .controls button.xr.on {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .controls .sep {
+            width: 8px;
+        }
+
+        @media (max-width: 720px) {
+            .bl .algo {
+                display: none;
+            }
+
+            .controls {
+                left: 24px;
+                right: auto;
+                bottom: 54px;
+                flex-wrap: wrap;
+            }
+
+            .tr {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="c"></canvas>
+
+    <div class="caption tl">
+        <span class="title">Procedural Creature</span>
+        <span id="plate">Pl. I</span> — <span class="latin" id="latin">Gekko machina</span><br />
+        <span id="anatomy">30 vertebrae · 4 legs</span>
+    </div>
+
+    <div class="caption tr" id="stats">—</div>
+
+    <div class="caption bl">
+        <b>move</b> to lead · <b>click</b> to drop prey · <b>x</b> skeleton · <b>1–3</b> species<br />
+        <span class="algo">follow-the-leader spine → bend limits → 2-bone IK → gait scheduler</span>
+    </div>
+
+    <div class="controls" id="controls">
+        <button type="button" data-sp="gecko">gecko</button>
+        <button type="button" data-sp="centipede">centipede</button>
+        <button type="button" data-sp="serpent">serpent</button>
+        <span class="sep"></span>
+        <button type="button" class="xr" id="xrayBtn">x-ray</button>
+    </div>
+
+    <script>
+        /* =========================================================
+         * 절차적 생물
+         *  - 척추: 머리만 목표를 향해 조향하고, 나머지 관절은 앞 관절을 고정 거리로 따라간다
+         *          (관절마다 굽힘 한계를 둬서 몸이 접히지 않는다)
+         *  - 다리: 어깨 → 팔꿈치 → 발을 두 뼈 IK(코사인 법칙)로 풀고,
+         *          발은 땅에 고정돼 있다가 쉬는 위치에서 너무 멀어지면 한 걸음 내딛는다
+         *  - 걸음새: 이웃 다리(같은 쪽 앞뒤, 반대쪽 같은 쌍)가 공중에 있으면 내딛지 않는다
+         *            → 도마뱀은 대각선 걸음, 지네는 물결 걸음이 저절로 나온다
+         *  - 키프레임이나 미리 만든 애니메이션은 하나도 없다
+         * ========================================================= */
+
+        const TAU = Math.PI * 2;
+        const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const wrapA = (a) => {
+            a = (a + Math.PI) % TAU;
+            if (a < 0) a += TAU;
+            return a - Math.PI;
+        };
+        const smooth = (u) => u * u * (3 - 2 * u);
+
+        // [t, 값] 키 사이를 부드럽게 보간한다 (몸 두께 윤곽선용)
+        function profile(keys, t) {
+            for (let k = 1; k < keys.length; k++) {
+                if (t <= keys[k][0]) {
+                    const [t0, v0] = keys[k - 1];
+                    const [t1, v1] = keys[k];
+                    return v0 + (v1 - v0) * smooth((t - t0) / (t1 - t0));
+                }
+            }
+            return keys[keys.length - 1][1];
+        }
+
+        /* ---------------------------------------------------------
+         * 종 정의 (단위는 기준 크기, 화면에 맞춰 S배 한다)
+         *  legs: at = 붙는 척추 관절, fwd/lat = 쉬는 발 위치(앞/옆), L1/L2 = 뼈 길이, bend = 팔꿈치 방향
+         * --------------------------------------------------------- */
+        const centipedeLegs = [];
+        for (let at = 3; at <= 41; at += 2) {
+            centipedeLegs.push({ at, fwd: 3, lat: 25, L1: 13, L2: 16, bend: -1 });
+        }
+
+        const SPECIES = {
+            gecko: {
+                plate: 'Pl. I', latin: 'Gekko machina',
+                joints: 30, seg: 10.5, maxBend: 0.3,
+                widths: [[0, 8.5], [0.035, 12.5], [0.075, 11], [0.12, 7], [0.2, 13], [0.3, 15.5], [0.4, 12.5], [0.47, 7.5], [0.7, 3.8], [1, 0.8]],
+                speed: 250, turn: 4.6, wiggle: 0.2, wiggleFreq: 9,
+                stepDur: 0.13, stepDist: 24,
+                legs: [
+                    { at: 6, fwd: 17, lat: 33, L1: 20, L2: 21, bend: 1 },
+                    { at: 13, fwd: -5, lat: 34, L1: 21, L2: 23, bend: -1 },
+                ],
+                legW: [6.5, 5], feet: 'toes', prints: true,
+                colors: { body: '#66733d', dark: '#3e4924', spot: '#e3c46c', leg: '#5a6634' },
+            },
+            centipede: {
+                plate: 'Pl. II', latin: 'Scolopendra machina',
+                joints: 44, seg: 7.5, maxBend: 0.22,
+                widths: [[0, 7], [0.04, 8.6], [0.1, 8], [0.85, 7.2], [1, 4.2]],
+                speed: 215, turn: 5, wiggle: 0.05, wiggleFreq: 14,
+                stepDur: 0.075, stepDist: 11,
+                legs: centipedeLegs,
+                legW: [2.4, 1.8], feet: 'claw', prints: false, antennae: true,
+                colors: { body: '#7d2f18', dark: '#45180a', spot: '#e0a24a', leg: '#c7873a' },
+            },
+            serpent: {
+                plate: 'Pl. III', latin: 'Serpens machina',
+                joints: 56, seg: 8.5, maxBend: 0.28,
+                widths: [[0, 7.5], [0.025, 10], [0.055, 6.8], [0.14, 10.5], [0.6, 10], [0.86, 5], [1, 0.8]],
+                speed: 185, turn: 3.6, wiggle: 0.55, wiggleFreq: 5.5,
+                stepDur: 0.1, stepDist: 10,
+                legs: [],
+                legW: [0, 0], feet: null, prints: false, tongue: true, bands: true,
+                colors: { body: '#2b302c', dark: '#151815', spot: '#d9bf78', leg: '#000' },
+            },
+        };
+
+        /* ---------------------------------------------------------
+         * 캔버스
+         * --------------------------------------------------------- */
+        const cv = document.getElementById('c');
+        const ctx = cv.getContext('2d');
+        let W = 0, H = 0, DPR = 1, S = 1;
+
+        function resize() {
+            DPR = Math.min(2, window.devicePixelRatio || 1);
+            W = innerWidth;
+            H = innerHeight;
+            cv.width = Math.round(W * DPR);
+            cv.height = Math.round(H * DPR);
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            const nextS = clamp(Math.min(W, H) / 860, 0.62, 1.25);
+            if (creature && Math.abs(nextS - S) > 0.02) {
+                S = nextS;
+                const h = creature.J[0];
+                build(creature.key, clamp(h.x, 0, W), clamp(h.y, 0, H), creature.heading);
+            }
+            S = nextS;
+        }
+
+        /* ---------------------------------------------------------
+         * 생물 만들기
+         * --------------------------------------------------------- */
+        let creature = null;
+
+        function build(key, x, y, heading) {
+            const sp = SPECIES[key];
+            const n = sp.joints;
+            const seg = sp.seg * S;
+            const J = [], P = [], V = [], dir = [], baseW = [], w = [];
+            for (let i = 0; i < n; i++) {
+                J.push({ x: x - Math.cos(heading) * seg * i, y: y - Math.sin(heading) * seg * i });
+                P.push({ x: J[i].x, y: J[i].y });
+                V.push({ x: 0, y: 0 });
+                dir.push({ x: Math.cos(heading), y: Math.sin(heading) });
+                baseW.push(profile(sp.widths, i / (n - 1)) * S);
+                w.push(baseW[i]);
+            }
+
+            const legs = [];
+            sp.legs.forEach((def, pair) => {
+                for (const side of [-1, 1]) {
+                    const leg = {
+                        ...def, pair, side,
+                        L1: def.L1 * S, L2: def.L2 * S,
+                        foot: { x: 0, y: 0 }, from: { x: 0, y: 0 }, to: { x: 0, y: 0 },
+                        rest: { x: 0, y: 0 }, shoulder: { x: 0, y: 0 }, elbow: { x: 0, y: 0 },
+                        t: 1, swing: false, blockers: [],
+                    };
+                    legs.push(leg);
+                }
+            });
+            // 이웃 다리 = 반대쪽 같은 쌍 + 같은 쪽 앞뒤 쌍
+            legs.forEach((leg, idx) => {
+                const s = leg.side > 0 ? 1 : 0;
+                leg.blockers.push(idx ^ 1);
+                if (leg.pair > 0) leg.blockers.push((leg.pair - 1) * 2 + s);
+                if (leg.pair < sp.legs.length - 1) leg.blockers.push((leg.pair + 1) * 2 + s);
+            });
+
+            creature = {
+                key, sp, n, seg, J, P, V, dir, baseW, w, legs,
+                heading, speed: 0, phase: 0, bulges: [], tongue: 0, tongueNext: 1.2,
+            };
+            updateFrames();
+            // 처음엔 발을 쉬는 위치 근처에 조금씩 엇갈리게 놓는다
+            legs.forEach((leg, i) => {
+                computeRest(leg);
+                const jitter = ((i * 7919) % 11) / 11 - 0.5;
+                leg.foot.x = leg.rest.x + creature.dir[leg.at].x * jitter * sp.stepDist * S;
+                leg.foot.y = leg.rest.y + creature.dir[leg.at].y * jitter * sp.stepDist * S;
+            });
+
+            document.getElementById('plate').textContent = sp.plate;
+            document.getElementById('latin').textContent = sp.latin;
+            document.getElementById('anatomy').textContent = `${n} vertebrae · ${legs.length} legs`;
+            document.querySelectorAll('[data-sp]').forEach((b) => b.classList.toggle('on', b.dataset.sp === key));
+        }
+
+        // 관절마다 앞 방향(중앙 차분) — 윤곽선 법선과 어깨 방향에 쓴다
+        function updateFrames() {
+            const { J, dir, n } = creature;
+            for (let i = 0; i < n; i++) {
+                const a = J[Math.max(0, i - 1)], b = J[Math.min(n - 1, i + 1)];
+                let dx = a.x - b.x, dy = a.y - b.y;
+                if (i === 0) { dx = J[0].x - J[1].x; dy = J[0].y - J[1].y; }
+                const l = Math.hypot(dx, dy) || 1;
+                dir[i].x = dx / l;
+                dir[i].y = dy / l;
+            }
+        }
+
+        function computeRest(leg) {
+            const { J, dir, w } = creature;
+            const j = J[leg.at], d = dir[leg.at];
+            const nx = -d.y * leg.side, ny = d.x * leg.side;
+            leg.shoulder.x = j.x + nx * w[leg.at] * 0.62;
+            leg.shoulder.y = j.y + ny * w[leg.at] * 0.62;
+            leg.rest.x = j.x + d.x * leg.fwd * S + nx * leg.lat * S;
+            leg.rest.y = j.y + d.y * leg.fwd * S + ny * leg.lat * S;
+        }
+
+        /* ---------------------------------------------------------
+         * 입력
+         * --------------------------------------------------------- */
+        const pointer = { x: 0, y: 0, active: false, last: -1e9, down: null };
+        let xray = false;
+        let prey = [];
+        const crumbs = [];
+        const prints = [];
+
+        cv.addEventListener('pointermove', (e) => {
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+            pointer.active = true;
+            pointer.last = performance.now();
+        });
+        cv.addEventListener('pointerdown', (e) => {
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+            pointer.active = true;
+            pointer.last = performance.now();
+            pointer.down = { x: e.clientX, y: e.clientY, t: performance.now() };
+        });
+        cv.addEventListener('pointerup', (e) => {
+            const d = pointer.down;
+            pointer.down = null;
+            // 거의 움직이지 않은 짧은 클릭/탭만 먹이로 친다 (드래그로 이끄는 것과 구분)
+            if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8 && performance.now() - d.t < 350) {
+                spawnPrey(e.clientX, e.clientY);
+            }
+        });
+        cv.addEventListener('pointerleave', () => { pointer.active = false; });
+
+        function spawnPrey(x, y) {
+            if (prey.length >= 12) prey.shift();
+            prey.push({ x, y, a: Math.random() * TAU, leg: 0, born: time });
+        }
+
+        function setSpecies(key) {
+            const h = creature.J[0];
+            build(key, h.x, h.y, creature.heading);
+        }
+
+        document.querySelectorAll('[data-sp]').forEach((b) => b.addEventListener('click', () => setSpecies(b.dataset.sp)));
+        const xrayBtn = document.getElementById('xrayBtn');
+        function toggleXray() {
+            xray = !xray;
+            xrayBtn.classList.toggle('on', xray);
+        }
+        xrayBtn.addEventListener('click', toggleXray);
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'x' || e.key === 'X') toggleXray();
+            if (e.key === '1') setSpecies('gecko');
+            if (e.key === '2') setSpecies('centipede');
+            if (e.key === '3') setSpecies('serpent');
+        });
+
+        /* ---------------------------------------------------------
+         * 시뮬레이션
+         * --------------------------------------------------------- */
+        let time = 0;
+        let target = { x: 0, y: 0, kind: 'wander' };
+
+        function pickTarget() {
+            const h = creature.J[0];
+            if (prey.length) {
+                let best = prey[0], bd = Infinity;
+                for (const p of prey) {
+                    const d = Math.hypot(p.x - h.x, p.y - h.y);
+                    if (d < bd) { bd = d; best = p; }
+                }
+                target.x = best.x;
+                target.y = best.y;
+                target.kind = 'prey';
+            } else if (pointer.active && performance.now() - pointer.last < 5000) {
+                target.x = pointer.x;
+                target.y = pointer.y;
+                target.kind = 'cursor';
+            } else {
+                // 입력이 없으면 화면 안을 리사주 곡선으로 어슬렁거린다
+                target.x = W / 2 + Math.cos(time * 0.31) * W * 0.32 + Math.sin(time * 0.83) * W * 0.05;
+                target.y = H / 2 + Math.sin(time * 0.47) * H * 0.28;
+                target.kind = 'wander';
+            }
+        }
+
+        function stepSpine(dt) {
+            const c = creature, sp = c.sp, J = c.J;
+            const h = J[0];
+            const dx = target.x - h.x, dy = target.y - h.y;
+            const dist = Math.hypot(dx, dy);
+            // 커서에는 다가가며 멈추고, 먹이는 끝까지 쫓는다
+            const arrive = target.kind === 'prey' ? 1 : clamp((dist - 26 * S) / (150 * S), 0, 1);
+            const maxSpeed = sp.speed * S * (target.kind === 'wander' ? 0.55 : 1);
+            c.speed += (maxSpeed * arrive - c.speed) * Math.min(1, dt * 4);
+
+            // 머리: 최대 회전 속도로 목표를 향해 돈다 (느릴수록 덜 돈다 → 제자리 회전 방지)
+            const want = Math.atan2(dy, dx);
+            const turn = sp.turn * dt * (0.35 + 0.65 * clamp(c.speed / (sp.speed * S * 0.4), 0, 1));
+            c.heading = wrapA(c.heading + clamp(wrapA(want - c.heading), -turn, turn));
+
+            // 몸을 좌우로 물결치게 하는 머리 흔들림 (뱀은 크게, 지네는 거의 없이)
+            const gait = clamp(c.speed / (sp.speed * S), 0, 1);
+            c.phase += dt * sp.wiggleFreq * gait;
+            const hd = c.heading + Math.sin(c.phase) * sp.wiggle * gait;
+
+            h.x += Math.cos(hd) * c.speed * dt;
+            h.y += Math.sin(hd) * c.speed * dt;
+
+            // 따라가기 + 굽힘 한계
+            let prevA = hd + Math.PI;
+            for (let i = 1; i < c.n; i++) {
+                const p = J[i - 1], q = J[i];
+                let a = Math.atan2(q.y - p.y, q.x - p.x);
+                a = prevA + clamp(wrapA(a - prevA), -sp.maxBend, sp.maxBend);
+                q.x = p.x + Math.cos(a) * c.seg;
+                q.y = p.y + Math.sin(a) * c.seg;
+                prevA = a;
+            }
+
+            // 관절 속도 (다리가 어디로 내디딜지 예측하는 데 쓴다)
+            const k = Math.min(1, dt * 12);
+            for (let i = 0; i < c.n; i++) {
+                const vx = (J[i].x - c.P[i].x) / Math.max(dt, 1e-4);
+                const vy = (J[i].y - c.P[i].y) / Math.max(dt, 1e-4);
+                c.V[i].x += (vx - c.V[i].x) * k;
+                c.V[i].y += (vy - c.V[i].y) * k;
+                c.P[i].x = J[i].x;
+                c.P[i].y = J[i].y;
+            }
+            updateFrames();
+
+            // 숨쉬기 + 삼킨 먹이가 몸을 타고 내려가는 불룩함
+            const breath = 1 + Math.sin(time * 2.4) * 0.025 * (1 - gait);
+            for (let i = 0; i < c.n; i++) {
+                let bulge = 0;
+                for (const b of c.bulges) {
+                    const d = i - b.pos;
+                    bulge += b.amp * Math.exp(-(d * d) / 3.2);
+                }
+                c.w[i] = c.baseW[i] * breath * (1 + bulge);
+            }
+            for (const b of c.bulges) {
+                b.pos += dt * 13;
+                b.amp *= Math.exp(-dt * 0.25);
+            }
+            c.bulges = c.bulges.filter((b) => b.pos < c.n + 3);
+        }
+
+        function stepLegs(dt) {
+            const c = creature, sp = c.sp;
+            const thr = sp.stepDist * S;
+            const settling = c.speed < 10 * S;
+
+            for (const leg of c.legs) computeRest(leg);
+
+            // 가장 멀리 뒤처진 다리부터 내디딜 기회를 준다
+            const order = c.legs
+                .map((leg, i) => ({ i, d: leg.swing ? -1 : Math.hypot(leg.foot.x - leg.rest.x, leg.foot.y - leg.rest.y) }))
+                .sort((a, b) => b.d - a.d);
+
+            for (const { i, d } of order) {
+                const leg = c.legs[i];
+                if (leg.swing) continue;
+                const free = leg.blockers.every((b) => !c.legs[b].swing);
+                const want = d > thr || (settling && d > thr * 0.3);
+                if ((want && free) || d > thr * 2.4) {
+                    leg.swing = true;
+                    leg.t = 0;
+                    leg.from.x = leg.foot.x;
+                    leg.from.y = leg.foot.y;
+                }
+            }
+
+            for (const leg of c.legs) {
+                if (!leg.swing) continue;
+                // 착지점은 매 프레임 다시 예측한다: 쉬는 위치 + 몸 속도 × 남은 걸음 시간
+                const v = c.V[leg.at];
+                const lead = sp.stepDur * 0.9;
+                leg.to.x = leg.rest.x + v.x * lead;
+                leg.to.y = leg.rest.y + v.y * lead;
+                leg.t = Math.min(1, leg.t + dt / sp.stepDur);
+                const e = smooth(leg.t);
+                leg.foot.x = lerp(leg.from.x, leg.to.x, e);
+                leg.foot.y = lerp(leg.from.y, leg.to.y, e);
+                if (leg.t >= 1) {
+                    leg.swing = false;
+                    if (sp.prints) addPrint(leg);
+                }
+            }
+
+            for (const leg of c.legs) solveIK(leg);
+        }
+
+        // 두 뼈 IK: 어깨에서 발까지의 거리 d로 삼각형을 만들고 코사인 법칙으로 어깨 각을 구한다
+        function solveIK(leg) {
+            const sx = leg.shoulder.x, sy = leg.shoulder.y;
+            let fx = leg.foot.x, fy = leg.foot.y;
+            let dx = fx - sx, dy = fy - sy;
+            let d = Math.hypot(dx, dy) || 1e-4;
+            const reach = leg.L1 + leg.L2 - 0.01;
+            if (d > reach) {
+                // 닿지 않으면 다리를 쭉 편 채 발 쪽으로 뻗는다 (발은 땅에 그대로 있다)
+                dx *= reach / d;
+                dy *= reach / d;
+                d = reach;
+            }
+            const minD = Math.abs(leg.L1 - leg.L2) + 0.01;
+            if (d < minD) d = minD;
+            const base = Math.atan2(dy, dx);
+            const cosA = (leg.L1 * leg.L1 + d * d - leg.L2 * leg.L2) / (2 * leg.L1 * d);
+            const A = Math.acos(clamp(cosA, -1, 1));
+            const ea = base + A * leg.bend * leg.side;
+            leg.elbow.x = sx + Math.cos(ea) * leg.L1;
+            leg.elbow.y = sy + Math.sin(ea) * leg.L1;
+            leg.tip = { x: sx + dx, y: sy + dy };
+        }
+
+        function addPrint(leg) {
+            const a = Math.atan2(leg.foot.y - leg.elbow.y, leg.foot.x - leg.elbow.x);
+            prints.push({ x: leg.foot.x, y: leg.foot.y, a, t: time });
+            if (prints.length > 160) prints.shift();
+        }
+
+        function stepPrey(dt) {
+            const c = creature, h = c.J[0], d0 = c.dir[0];
+            const snoutX = h.x + d0.x * c.w[0] * 1.2, snoutY = h.y + d0.y * c.w[0] * 1.2;
+            for (const p of prey) {
+                const hd = Math.hypot(p.x - h.x, p.y - h.y);
+                let speed = 24 * S;
+                p.a += (Math.random() - 0.5) * dt * 5;
+                if (hd < 150 * S && time - p.born > 0.6) {
+                    const away = Math.atan2(p.y - h.y, p.x - h.x);
+                    p.a += wrapA(away - p.a) * Math.min(1, dt * 5);
+                    speed = 78 * S;
+                }
+                p.x += Math.cos(p.a) * speed * dt;
+                p.y += Math.sin(p.a) * speed * dt;
+                const m = 14;
+                if (p.x < m || p.x > W - m) { p.a = Math.PI - p.a; p.x = clamp(p.x, m, W - m); }
+                if (p.y < m || p.y > H - m) { p.a = -p.a; p.y = clamp(p.y, m, H - m); }
+                p.leg += dt * speed * 0.45;
+            }
+            // 주둥이에 닿으면 삼킨다
+            prey = prey.filter((p) => {
+                if (Math.hypot(p.x - snoutX, p.y - snoutY) < 15 * S) {
+                    c.bulges.push({ pos: 0, amp: 0.55 });
+                    for (let i = 0; i < 9; i++) {
+                        const a = Math.random() * TAU;
+                        crumbs.push({ x: p.x, y: p.y, vx: Math.cos(a) * (40 + Math.random() * 70) * S, vy: Math.sin(a) * (40 + Math.random() * 70) * S, t: 0 });
+                    }
+                    return false;
+                }
+                return true;
+            });
+            for (const k of crumbs) {
+                k.t += dt;
+                k.x += k.vx * dt;
+                k.y += k.vy * dt;
+                k.vx *= Math.exp(-dt * 6);
+                k.vy *= Math.exp(-dt * 6);
+            }
+            for (let i = crumbs.length - 1; i >= 0; i--) if (crumbs[i].t > 0.6) crumbs.splice(i, 1);
+
+            // 뱀의 혀 날름
+            if (c.sp.tongue) {
+                c.tongueNext -= dt;
+                if (c.tongueNext <= 0) {
+                    c.tongue = 0.001;
+                    c.tongueNext = 0.9 + Math.random() * 1.6;
+                }
+                if (c.tongue > 0) {
+                    c.tongue += dt / 0.32;
+                    if (c.tongue >= 1) c.tongue = 0;
+                }
+            }
+        }
+
+        /* ---------------------------------------------------------
+         * 그리기
+         * --------------------------------------------------------- */
+        // 닫힌 Catmull-Rom 곡선을 베지어로 바꿔 Path2D로 만든다
+        function closedSpline(pts) {
+            const path = new Path2D();
+            const n = pts.length / 2;
+            path.moveTo(pts[0], pts[1]);
+            for (let i = 0; i < n; i++) {
+                const i0 = ((i - 1 + n) % n) * 2, i1 = i * 2, i2 = ((i + 1) % n) * 2, i3 = ((i + 2) % n) * 2;
+                path.bezierCurveTo(
+                    pts[i1] + (pts[i2] - pts[i0]) / 6, pts[i1 + 1] + (pts[i2 + 1] - pts[i0 + 1]) / 6,
+                    pts[i2] - (pts[i3] - pts[i1]) / 6, pts[i2 + 1] - (pts[i3 + 1] - pts[i1 + 1]) / 6,
+                    pts[i2], pts[i2 + 1],
+                );
+            }
+            path.closePath();
+            return path;
+        }
+
+        function bodyPath() {
+            const { J, dir, w, n, seg } = creature;
+            const pts = [];
+            const h = J[0], d = dir[0], w0 = w[0];
+            const nx = -d.y, ny = d.x;
+            // 주둥이
+            pts.push(h.x + d.x * w0 * 1.3, h.y + d.y * w0 * 1.3);
+            pts.push(h.x + d.x * w0 * 0.9 - nx * w0 * 0.72, h.y + d.y * w0 * 0.9 - ny * w0 * 0.72);
+            // 오른쪽 (머리 → 꼬리)
+            for (let i = 0; i < n; i++) {
+                const q = dir[i];
+                pts.push(J[i].x + q.y * w[i], J[i].y - q.x * w[i]);
+            }
+            // 꼬리 끝
+            const t = J[n - 1], td = dir[n - 1];
+            pts.push(t.x - td.x * seg * 0.7, t.y - td.y * seg * 0.7);
+            // 왼쪽 (꼬리 → 머리)
+            for (let i = n - 1; i >= 0; i--) {
+                const q = dir[i];
+                pts.push(J[i].x - q.y * w[i], J[i].y + q.x * w[i]);
+            }
+            pts.push(h.x + d.x * w0 * 0.9 + nx * w0 * 0.72, h.y + d.y * w0 * 0.9 + ny * w0 * 0.72);
+            return closedSpline(pts);
+        }
+
+        function drawLegs(shadow) {
+            const c = creature, sp = c.sp, col = sp.colors;
+            if (!c.legs.length) return;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            for (const leg of c.legs) {
+                const lift = leg.swing ? Math.sin(Math.PI * leg.t) : 0;
+                const s = leg.shoulder, e = leg.elbow, f = leg.tip;
+                if (shadow) {
+                    // 들린 발은 그림자가 더 멀리 떨어진다
+                    ctx.strokeStyle = 'rgba(60, 45, 20, 0.14)';
+                    ctx.lineWidth = sp.legW[0] * S;
+                    ctx.beginPath();
+                    ctx.moveTo(s.x, s.y);
+                    ctx.lineTo(e.x, e.y);
+                    ctx.lineTo(f.x + lift * 5 * S, f.y + lift * 7 * S);
+                    ctx.stroke();
+                    continue;
+                }
+                // 외곽선 → 채움 순서로 두 번 그려서 잉크 테두리를 만든다
+                for (const pass of [0, 1]) {
+                    const out = pass === 0 ? 2.2 * S : 0;
+                    ctx.strokeStyle = pass === 0 ? '#1d1b17' : col.leg;
+                    ctx.lineWidth = sp.legW[0] * S + out;
+                    ctx.beginPath();
+                    ctx.moveTo(s.x, s.y);
+                    ctx.lineTo(e.x, e.y);
+                    ctx.stroke();
+                    ctx.lineWidth = sp.legW[1] * S * (1 - lift * 0.15) + out;
+                    ctx.beginPath();
+                    ctx.moveTo(e.x, e.y);
+                    ctx.lineTo(f.x, f.y);
+                    ctx.stroke();
+                }
+                const fa = Math.atan2(f.y - e.y, f.x - e.x);
+                if (sp.feet === 'toes') {
+                    // 도마뱀 발가락: 부채꼴 다섯 개 + 끝의 흡착판
+                    const len = 7.5 * S * (1 - lift * 0.45);
+                    ctx.strokeStyle = '#1d1b17';
+                    ctx.lineWidth = 1.6 * S;
+                    for (let k = -2; k <= 2; k++) {
+                        const a = fa + k * 0.48;
+                        const tx = f.x + Math.cos(a) * len, ty = f.y + Math.sin(a) * len;
+                        ctx.beginPath();
+                        ctx.moveTo(f.x, f.y);
+                        ctx.lineTo(tx, ty);
+                        ctx.stroke();
+                        ctx.fillStyle = col.leg;
+                        ctx.beginPath();
+                        ctx.arc(tx, ty, 1.9 * S, 0, TAU);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                } else if (sp.feet === 'claw') {
+                    ctx.strokeStyle = '#1d1b17';
+                    ctx.lineWidth = 1.2 * S;
+                    ctx.beginPath();
+                    ctx.moveTo(f.x, f.y);
+                    ctx.lineTo(f.x + Math.cos(fa + 0.5 * leg.side) * 4.5 * S, f.y + Math.sin(fa + 0.5 * leg.side) * 4.5 * S);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawExtras(shadow) {
+            const c = creature, sp = c.sp, J = c.J, dir = c.dir, w = c.w;
+            const h = J[0], d = dir[0], nx = -d.y, ny = d.x;
+            ctx.lineCap = 'round';
+            if (sp.antennae) {
+                // 더듬이와 꼬리 다리
+                ctx.strokeStyle = shadow ? 'rgba(60, 45, 20, 0.14)' : '#1d1b17';
+                ctx.lineWidth = 1.6 * S;
+                for (const side of [-1, 1]) {
+                    const bx = h.x + d.x * w[0] * 0.9 + nx * side * w[0] * 0.45;
+                    const by = h.y + d.y * w[0] * 0.9 + ny * side * w[0] * 0.45;
+                    const sway = Math.sin(time * 3.1 + side) * 0.12;
+                    const a = Math.atan2(d.y, d.x) + side * (0.42 + sway);
+                    const len = 38 * S;
+                    const cx = bx + Math.cos(a - side * 0.25) * len * 0.55, cy = by + Math.sin(a - side * 0.25) * len * 0.55;
+                    ctx.beginPath();
+                    ctx.moveTo(bx, by);
+                    ctx.quadraticCurveTo(cx, cy, bx + Math.cos(a) * len, by + Math.sin(a) * len);
+                    ctx.stroke();
+                }
+                const t = J[c.n - 1], td = dir[c.n - 1];
+                ctx.lineWidth = 2.2 * S;
+                for (const side of [-1, 1]) {
+                    const a = Math.atan2(-td.y, -td.x) + side * 0.35;
+                    ctx.beginPath();
+                    ctx.moveTo(t.x, t.y);
+                    ctx.quadraticCurveTo(
+                        t.x + Math.cos(a) * 14 * S, t.y + Math.sin(a) * 14 * S,
+                        t.x + Math.cos(a - side * 0.2) * 28 * S, t.y + Math.sin(a - side * 0.2) * 28 * S,
+                    );
+                    ctx.stroke();
+                }
+            }
+            if (sp.tongue && c.tongue > 0 && !shadow) {
+                const ext = Math.sin(Math.PI * c.tongue);
+                const sx = h.x + d.x * w[0] * 1.25, sy = h.y + d.y * w[0] * 1.25;
+                const len = 16 * S * ext;
+                const tx = sx + d.x * len, ty = sy + d.y * len;
+                ctx.strokeStyle = '#b8322a';
+                ctx.lineWidth = 1.5 * S;
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(tx, ty);
+                for (const side of [-1, 1]) {
+                    const a = Math.atan2(d.y, d.x) + side * 0.5;
+                    ctx.moveTo(tx, ty);
+                    ctx.lineTo(tx + Math.cos(a) * 6 * S * ext, ty + Math.sin(a) * 6 * S * ext);
+                }
+                ctx.stroke();
+            }
+        }
+
+        function drawBody(path) {
+            const c = creature, sp = c.sp, col = sp.colors, J = c.J, dir = c.dir, w = c.w;
+            ctx.fillStyle = col.body;
+            ctx.fill(path);
+
+            // 무늬는 몸 윤곽 안으로 잘라서 그린다
+            ctx.save();
+            ctx.clip(path);
+            if (c.key === 'gecko') {
+                // 등줄기 음영 + 점무늬 + 꼬리 띠
+                ctx.strokeStyle = col.dark;
+                ctx.globalAlpha = 0.35;
+                ctx.lineWidth = 5 * S;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(J[2].x, J[2].y);
+                for (let i = 3; i < c.n * 0.55; i++) ctx.lineTo(J[i].x, J[i].y);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = col.spot;
+                for (let i = 4; i < c.n * 0.62; i++) {
+                    const side = i % 2 ? 1 : -1;
+                    const q = dir[i];
+                    const r = Math.max(1.2 * S, w[i] * 0.2);
+                    ctx.beginPath();
+                    ctx.arc(J[i].x - q.y * w[i] * 0.45 * side, J[i].y + q.x * w[i] * 0.45 * side, r, 0, TAU);
+                    ctx.fill();
+                }
+                ctx.strokeStyle = col.dark;
+                for (let i = Math.floor(c.n * 0.52); i < c.n - 1; i += 2) bandAt(i, 3.2 * S);
+            } else if (c.key === 'centipede') {
+                // 마디판(배갑) 경계선
+                ctx.strokeStyle = col.dark;
+                for (let i = 2; i < c.n - 1; i += 2) bandAt(i + 1, 1.6 * S);
+                ctx.fillStyle = col.dark;
+                ctx.beginPath();
+                ctx.ellipse(J[0].x, J[0].y, w[0] * 1.15, w[0] * 0.95, Math.atan2(dir[0].y, dir[0].x), 0, TAU);
+                ctx.fill();
+                // 등 가운데 밝은 줄
+                ctx.strokeStyle = col.spot;
+                ctx.globalAlpha = 0.5;
+                ctx.lineWidth = 1.6 * S;
+                ctx.beginPath();
+                ctx.moveTo(J[2].x, J[2].y);
+                for (let i = 3; i < c.n; i++) ctx.lineTo(J[i].x, J[i].y);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            } else {
+                // 황토색 띠
+                ctx.strokeStyle = col.spot;
+                for (let i = 6; i < c.n - 2; i += 4) bandAt(i, c.seg * 1.15);
+                ctx.strokeStyle = col.dark;
+                ctx.globalAlpha = 0.5;
+                for (let i = 8; i < c.n - 2; i += 4) bandAt(i, c.seg * 0.5);
+                ctx.globalAlpha = 1;
+            }
+            ctx.restore();
+
+            ctx.strokeStyle = '#1d1b17';
+            ctx.lineWidth = 1.7 * S;
+            ctx.stroke(path);
+
+            // 눈
+            const h = J[0], d = dir[0], nx = -d.y, ny = d.x, w0 = w[0];
+            if (c.key === 'gecko' || c.key === 'serpent') {
+                const r = (c.key === 'gecko' ? 3.6 : 2.3) * S;
+                const fwd = c.key === 'gecko' ? 0.35 : 0.55;
+                for (const side of [-1, 1]) {
+                    const ex = h.x + d.x * w0 * fwd + nx * side * w0 * 0.62;
+                    const ey = h.y + d.y * w0 * fwd + ny * side * w0 * 0.62;
+                    ctx.fillStyle = c.key === 'gecko' ? '#e8c14d' : '#0f0f0d';
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, r, 0, TAU);
+                    ctx.fill();
+                    ctx.lineWidth = 1.2 * S;
+                    ctx.stroke();
+                    if (c.key === 'gecko') {
+                        // 세로 동공
+                        ctx.fillStyle = '#1d1b17';
+                        ctx.beginPath();
+                        ctx.ellipse(ex, ey, r * 0.75, r * 0.22, Math.atan2(d.y, d.x), 0, TAU);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                        ctx.beginPath();
+                        ctx.arc(ex + d.x * r * 0.3, ey + d.y * r * 0.3, r * 0.35, 0, TAU);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+
+        // 관절 i에서 몸을 가로지르는 띠 하나
+        function bandAt(i, width) {
+            const { J, dir, w } = creature;
+            const q = dir[i], j = J[i];
+            const r = w[i] * 1.4;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            ctx.moveTo(j.x + q.y * r, j.y - q.x * r);
+            ctx.lineTo(j.x - q.y * r, j.y + q.x * r);
+            ctx.stroke();
+        }
+
+        function drawPrints() {
+            ctx.fillStyle = '#1d1b17';
+            for (const p of prints) {
+                const age = time - p.t;
+                if (age > 6) continue;
+                ctx.globalAlpha = 0.16 * (1 - age / 6);
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2.2 * S, 0, TAU);
+                for (let k = -2; k <= 2; k++) {
+                    const a = p.a + k * 0.48;
+                    const x = p.x + Math.cos(a) * 7.5 * S, y = p.y + Math.sin(a) * 7.5 * S;
+                    ctx.moveTo(x + 1.6 * S, y);
+                    ctx.arc(x, y, 1.6 * S, 0, TAU);
+                }
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawPrey() {
+            for (const p of prey) {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.a);
+                const s = S;
+                // 그림자
+                ctx.fillStyle = 'rgba(60, 45, 20, 0.15)';
+                ctx.beginPath();
+                ctx.ellipse(2 * s, 3 * s, 6 * s, 4.2 * s, 0, 0, TAU);
+                ctx.fill();
+                // 다리 여섯 개
+                ctx.strokeStyle = '#1d1b17';
+                ctx.lineWidth = 1.1 * s;
+                ctx.beginPath();
+                for (let k = -1; k <= 1; k++) {
+                    for (const side of [-1, 1]) {
+                        const sw = Math.sin(p.leg + k * 2 + (side > 0 ? Math.PI : 0)) * 1.8 * s;
+                        ctx.moveTo(k * 3 * s, side * 2 * s);
+                        ctx.lineTo(k * 3.5 * s + sw, side * 7 * s);
+                    }
+                }
+                ctx.stroke();
+                // 몸통과 딱지날개
+                ctx.fillStyle = '#2f3a52';
+                ctx.beginPath();
+                ctx.ellipse(-0.5 * s, 0, 5.6 * s, 4 * s, 0, 0, TAU);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(-6 * s, 0);
+                ctx.lineTo(3 * s, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#1d1b17';
+                ctx.beginPath();
+                ctx.arc(5.6 * s, 0, 2.2 * s, 0, TAU);
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.fillStyle = '#2f3a52';
+            for (const k of crumbs) {
+                ctx.globalAlpha = 1 - k.t / 0.6;
+                ctx.beginPath();
+                ctx.arc(k.x, k.y, 1.6 * S, 0, TAU);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // 엑스레이: 척추, 뼈, 쉬는 위치, 걸음 반경, 목표선
+        function drawXray() {
+            const c = creature, J = c.J, dir = c.dir, acc = '#c8442a';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // 목표
+            ctx.strokeStyle = acc;
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 5]);
+            ctx.beginPath();
+            ctx.moveTo(J[0].x, J[0].y);
+            ctx.lineTo(target.x, target.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(target.x, target.y, 9, 0, TAU);
+            ctx.moveTo(target.x - 15, target.y);
+            ctx.lineTo(target.x + 15, target.y);
+            ctx.moveTo(target.x, target.y - 15);
+            ctx.lineTo(target.x, target.y + 15);
+            ctx.stroke();
+            ctx.fillStyle = acc;
+            ctx.font = '10px "IBM Plex Mono", monospace';
+            ctx.fillText(target.kind.toUpperCase(), target.x + 13, target.y - 12);
+
+            // 척추와 척추뼈 눈금
+            ctx.strokeStyle = acc;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(J[0].x, J[0].y);
+            for (let i = 1; i < c.n; i++) ctx.lineTo(J[i].x, J[i].y);
+            ctx.stroke();
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let i = 0; i < c.n; i++) {
+                const q = dir[i], r = c.w[i] * 0.55;
+                ctx.moveTo(J[i].x + q.y * r, J[i].y - q.x * r);
+                ctx.lineTo(J[i].x - q.y * r, J[i].y + q.x * r);
+            }
+            ctx.stroke();
+            ctx.fillStyle = '#ebe5d6';
+            for (let i = 0; i < c.n; i++) {
+                ctx.beginPath();
+                ctx.arc(J[i].x, J[i].y, i === 0 ? 3.5 : 2, 0, TAU);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // 다리
+            const thr = c.sp.stepDist * S;
+            for (const leg of c.legs) {
+                const col = leg.swing ? acc : '#1d1b17';
+                ctx.strokeStyle = 'rgba(29,27,23,0.35)';
+                ctx.setLineDash([2, 4]);
+                ctx.beginPath();
+                ctx.arc(leg.rest.x, leg.rest.y, thr, 0, TAU);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(leg.rest.x - 4, leg.rest.y);
+                ctx.lineTo(leg.rest.x + 4, leg.rest.y);
+                ctx.moveTo(leg.rest.x, leg.rest.y - 4);
+                ctx.lineTo(leg.rest.x, leg.rest.y + 4);
+                ctx.stroke();
+                if (leg.swing) {
+                    ctx.strokeStyle = acc;
+                    ctx.setLineDash([1, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(leg.foot.x, leg.foot.y);
+                    ctx.lineTo(leg.to.x, leg.to.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(leg.shoulder.x, leg.shoulder.y);
+                ctx.lineTo(leg.elbow.x, leg.elbow.y);
+                ctx.lineTo(leg.tip.x, leg.tip.y);
+                ctx.stroke();
+                ctx.fillStyle = '#ebe5d6';
+                for (const p of [leg.shoulder, leg.elbow]) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2.2, 0, TAU);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(leg.foot.x, leg.foot.y, leg.swing ? 3.2 : 2.6, 0, TAU);
+                ctx.fill();
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+            drawPrints();
+
+            const path = bodyPath();
+
+            // 그림자: 같은 모양을 살짝 어긋나게 한 번 더
+            ctx.save();
+            ctx.translate(5 * S, 8 * S);
+            ctx.fillStyle = 'rgba(60, 45, 20, 0.14)';
+            ctx.fill(path);
+            ctx.restore();
+            ctx.save();
+            ctx.translate(5 * S, 8 * S);
+            drawLegs(true);
+            drawExtras(true);
+            ctx.restore();
+
+            drawPrey();
+
+            if (xray) ctx.globalAlpha = 0.28;
+            drawLegs(false);
+            drawExtras(false);
+            drawBody(path);
+            ctx.globalAlpha = 1;
+            if (xray) drawXray();
+        }
+
+        /* ---------------------------------------------------------
+         * 루프
+         * --------------------------------------------------------- */
+        const statsEl = document.getElementById('stats');
+        let last = performance.now(), fps = 60, statT = 0;
+
+        function frame(now) {
+            const dt = Math.min(1 / 30, Math.max(1e-4, (now - last) / 1000));
+            last = now;
+            time += dt;
+
+            pickTarget();
+            stepSpine(dt);
+            stepLegs(dt);
+            stepPrey(dt);
+            draw();
+
+            fps += (1 / dt - fps) * 0.05;
+            statT += dt;
+            if (statT > 0.25) {
+                statT = 0;
+                const c = creature;
+                const stance = c.legs.filter((l) => !l.swing).length;
+                const gait = c.legs.length === 0 ? 'lateral undulation' : c.legs.length === 4 ? 'diagonal trot' : 'metachronal wave';
+                statsEl.innerHTML =
+                    `<b>${gait}</b><br>` +
+                    (c.legs.length ? `stance ${String(stance).padStart(2, '0')} / ${c.legs.length}<br>` : `no legs<br>`) +
+                    `speed ${String(Math.round(c.speed / S)).padStart(3, '0')} · prey ${prey.length}<br>` +
+                    `${Math.round(fps)} fps`;
+            }
+            requestAnimationFrame(frame);
+        }
+
+        resize();
+        build('gecko', W * 0.42, H * 0.55, -0.3);
+        window.addEventListener('resize', resize);
+        requestAnimationFrame((t) => {
+            last = t;
+            requestAnimationFrame(frame);
+        });
+    </script>
+</body>
+</html>
