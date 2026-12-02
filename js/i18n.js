@@ -75,6 +75,14 @@ const translations = {
         ko: "사이버펑크 터미널 UI 컨셉으로 제작된 개인 포트폴리오 웹사이트입니다. 바닐라 자바스크립트와 CSS 애니메이션을 활용하여 시스템 터미널과 유사한 몰입감 있는 인터페이스를 구현했습니다.",
         en: "A personal portfolio website designed with a cyberpunk terminal UI concept. It implements an immersive interface similar to a system terminal using Vanilla JavaScript and CSS animations."
     },
+    jsForBeginners: {
+        ko: "코딩 입문자를 위한 자바스크립트 학습 가이드 웹사이트입니다. HTML, CSS부터 자바스크립트 기초까지 챕터별 문서와 실습을 제공하며, 마크다운 문서 뷰어와 검색 기능을 직접 구현했습니다.",
+        en: "A JavaScript learning guide website for coding beginners. It provides chapter-based documents and hands-on labs covering HTML, CSS, and JavaScript fundamentals, with a self-built Markdown document viewer and search feature."
+    },
+    schoolApps: {
+        ko: "학교 업무용 웹 도구들을 한곳에 모은 앱 런처 포털입니다. 시험 감독 배정, 자리 배치, 청소 구역 배정 등 직접 제작한 도구들을 카테고리별로 분류하고 검색할 수 있도록 구성했습니다.",
+        en: "An app launcher portal that gathers web tools for school work in one place. It organizes self-made tools such as exam proctor scheduling, seat arrangement, and cleaning area assignment by category and makes them searchable."
+    },
     classLayout: {
         ko: "사용자 정의 알고리즘을 활용한 효율적인 좌석 배치 및 관리 솔루션입니다. 랜덤 배치, 파트너 매칭, 빠른 좌석 선정 등 직관적인 UI와 기능을 제공합니다.",
         en: "An efficient seat arrangement and management solution using custom algorithms. It provides an intuitive UI and features such as random placement, partner matching, and quick seat selection."
