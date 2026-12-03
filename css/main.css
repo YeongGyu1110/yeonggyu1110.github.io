@@ -241,24 +241,35 @@ button {
 }
 
 .stat-name {
-    width: 100px;
+    width: 110px;
     font-weight: 600;
     font-size: 0.9rem;
 }
 
+/* 이름과 수치를 잇는 리더 라인 (수치 비교용 막대가 아닌 장식) */
 .stat-bar-bg {
     flex-grow: 1;
-    height: 6px;
+    height: 2px;
     background: rgba(255, 255, 255, 0.1);
-    border-radius: 3px;
+    border-radius: 1px;
     overflow: hidden;
 }
 
 .stat-bar-fill {
     height: 100%;
-    background: var(--accent-color);
+    background: linear-gradient(90deg, transparent, var(--accent-color));
     width: 0%;
     transition: width 1.5s var(--ease-out-back);
+}
+
+.stat-value {
+    min-width: 5ch;
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-color);
 }
 
 .section-timeline {

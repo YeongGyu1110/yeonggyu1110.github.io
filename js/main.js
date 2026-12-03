@@ -154,3 +154,51 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 });
+
+// 메인 프로필 수치: 프로젝트 아카이브와 GitHub 공개 데이터를 기준으로 갱신한다.
+// 요청이 실패하면 index.html에 적힌 기본값이 그대로 유지된다.
+document.addEventListener("DOMContentLoaded", () => {
+    const GITHUB_USER = 'YeongGyu1110';
+    const statElements = {};
+
+    document.querySelectorAll('.stat-value[data-stat]').forEach(el => {
+        statElements[el.dataset.stat] = el;
+    });
+
+    if (Object.keys(statElements).length === 0) return;
+
+    const setStat = (key, value) => {
+        if (statElements[key] && Number.isFinite(value)) {
+            statElements[key].textContent = value.toLocaleString('en-US');
+        }
+    };
+
+    const fetchJson = (url) => fetch(url).then(res => res.ok ? res.json() : Promise.reject(res.status));
+
+    // 프로젝트 아카이브(projects/)에 등록된 카드 수
+    fetch('projects/')
+        .then(res => res.ok ? res.text() : Promise.reject(res.status))
+        .then(html => {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            setStat('projects', doc.querySelectorAll('.project-card').length);
+        })
+        .catch(() => {});
+
+    // 포크를 제외한 공개 저장소 수와, 그중 웹으로 배포된 저장소 수
+    fetchJson(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=100`)
+        .then(repos => {
+            const ownRepos = repos.filter(repo => !repo.fork);
+            const liveSites = ownRepos.filter(repo =>
+                repo.has_pages || (repo.homepage && !repo.homepage.includes('github.com'))
+            );
+
+            setStat('repos', ownRepos.length);
+            setStat('sites', liveSites.length);
+        })
+        .catch(() => {});
+
+    // 공개 저장소에 작성한 전체 커밋 수
+    fetchJson(`https://api.github.com/search/commits?q=author:${GITHUB_USER}&per_page=1`)
+        .then(data => setStat('commits', data.total_count))
+        .catch(() => {});
+});
