@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YG1110 데이터시트 — YeongGyu1110 포트폴리오</title>
+    <script>
+        (function () {
+            try {
+                var q = new URLSearchParams(location.search).get('lang');
+                var s = localStorage.getItem('yg1110-lang');
+                var l = q || s;
+                if (l === 'ko' || l === 'en') document.documentElement.lang = l;
+            } catch (e) { }
+        })();
+    </script>
+
+    <meta name="description"
+        content="개발자 YeongGyu1110을 전자부품 데이터시트 형식으로 소개하는 포트폴리오. 챗봇 아키텍처, 자동화, 웹 프론트엔드.">
+    <meta name="author" content="YeongGyu1110">
+    <meta property="og:title" content="YG1110 Data Sheet — YeongGyu1110">
+    <meta property="og:description" content="Interactive Logic Unit for Chatbot Architecture, Automation, and Web Frontend.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://yeonggyu1110.github.io/datasheet/">
+    <meta name="theme-color" content="#1d1d1f">
+    <link rel="icon" href="../assets/favicon.png">
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+    <link rel="stylesheet" href="datasheet.css">
+</head>
+
+<body>
+    <a class="skip" href="#p1">
+        <span lang="ko">본문 바로가기</span><span lang="en">Skip to content</span>
+    </a>
+
+    <!-- 화면 전용: 문서 뷰어 도구 막대 (인쇄되지 않음) -->
+    <div class="viewer-bar" role="toolbar" aria-label="Document tools">
+        <div class="vb-doc">
+            <svg class="vb-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 1.5h6.5L13 5v9.5H3z" />
+                <path d="M9.5 1.5V5H13" />
+            </svg>
+            <span class="vb-name" translate="no">DS-YG1110</span>
+            <span class="vb-rev" translate="no">REV E</span>
+        </div>
+        <div class="vb-page" aria-live="polite">
+            <span class="sr-only" lang="ko">현재 페이지</span><span class="sr-only" lang="en">Current page</span>
+            <span data-page-current>1</span><span aria-hidden="true"> / </span><span class="sr-only"> of </span><span
+                data-page-total>4</span>
+        </div>
+        <div class="vb-actions">
+            <div class="vb-lang" role="group" aria-label="Language">
+                <button type="button" data-set-lang="ko" aria-pressed="true">KO</button>
+                <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+            </div>
+            <button type="button" class="vb-print" data-action="print">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11" />
+                </svg>
+                <span lang="ko">PDF로 저장</span><span lang="en">Save as PDF</span>
+            </button>
+        </div>
+    </div>
+
+    <main class="doc">
+
+        <!-- ============================ PAGE 1 ============================ -->
+        <section class="sheet" id="p1" aria-label="Page 1">
+            <header class="run-head" aria-hidden="true">
+                <b translate="no">YG1110</b>
+                <span translate="no">DS-YG1110 – DECEMBER 2026</span>
+            </header>
+
+            <div class="sheet-body">
+                <div class="title-block">
+                    <div class="tb-top">
+                        <p class="part" translate="no">YG1110</p>
+                        <dl class="tb-meta" translate="no">
+                            <div><dt>DOC</dt><dd>DS-YG1110</dd></div>
+                            <div><dt>REV</dt><dd>E · 2026-12</dd></div>
+                            <div><dt>WEB</dt><dd>yeonggyu1110.github.io</dd></div>
+                        </dl>
+                    </div>
+                    <h1 class="title">
+                        <span translate="no">YG1110 Interactive Logic Unit</span>
+                        <span class="title-sub">
+                            <span lang="ko">챗봇 아키텍처 · 자동화 · 웹 프론트엔드를 설계하는 개발자</span>
+                            <span lang="en">A developer for chatbot architecture, automation, and web frontend</span>
+                        </span>
+                    </h1>
+                    <div class="stamp" aria-hidden="true" translate="no">ACTIVE<small>STATUS: CODING</small></div>
+                </div>
+
+                <div class="cols">
+                    <div class="col">
+                        <section class="sec" aria-labelledby="s1">
+                            <h2 class="sec-h" id="s1"><span class="num">1</span>Features</h2>
+                            <ul class="ds-list">
+                                <li>
+                                    <span lang="ko">챗봇 로직 코어: Discord.js, 메신저봇R(카카오톡) 기반</span>
+                                    <span lang="en">Chatbot logic core built on Discord.js and MessengerBotR (KakaoTalk)</span>
+                                </li>
+                                <li>
+                                    <span lang="ko">사용자의 의도를 파악하고 대응하는 응답 알고리즘</span>
+                                    <span lang="en">Response algorithms that read and act on user intent</span>
+                                </li>
+                                <li>
+                                    <span lang="ko">반복 작업 자동화와 효율적인 알고리즘 설계</span>
+                                    <span lang="en">Automation of repetitive work with efficient algorithms</span>
+                                </li>
+                                <li>
+                                    <span lang="ko">웹 프론트엔드 출력</span>
+                                    <span lang="en">Web frontend output</span>
+                                    <ul class="ds-sublist" translate="no">
+                                        <li>HTML5 · CSS3 · Vanilla JS</li>
+                                        <li>React · JSX</li>
+                                    </ul>
+                                </li>
+                                <li>
+                                    <span lang="ko">Flutter 기반 크로스 플랫폼 개발 경험</span>
+                                    <span lang="en">Cross-platform development experience with Flutter</span>
+                                </li>
+                                <li>
+                                    <span lang="ko"><span data-stat="projects">16</span>개 응용 사례 수록 (§8)</span>
+                                    <span lang="en"><span data-stat="projects">16</span> documented applications (§8)</span>
+                                </li>
+                                <li>
+                                    <span lang="ko">GitHub에서 실시간으로 측정한 특성값 (§5)</span>
+                                    <span lang="en">Characteristics measured live from GitHub (§5)</span>
+                                </li>
+                            </ul>
+                        </section>
+
+                        <section class="sec" aria-labelledby="s2">
+                            <h2 class="sec-h" id="s2"><span class="num">2</span>Applications</h2>
+                            <ul class="ds-list">
+                                <li><span lang="ko">디스코드 · 카카오톡 챗봇</span><span lang="en">Discord and KakaoTalk chatbots</span></li>
+                                <li><span lang="ko">업무 자동화 도구</span><span lang="en">Task automation tools</span></li>
+                                <li>
+                                    <span lang="ko">학교 업무용 웹 도구</span><span lang="en">Web tools for school work</span>
+                                    <span class="ref" translate="no">school-apps, class-layout</span>
+                                </li>
+                                <li>
+                                    <span lang="ko">서버 없는 P2P 메시징</span><span lang="en">Serverless P2P messaging</span>
+                                    <span class="ref" translate="no">prism-chat</span>
+                                </li>
+                                <li>
+                                    <span lang="ko">입문자용 학습 가이드</span><span lang="en">Learning guides for beginners</span>
+                                    <span class="ref" translate="no">JS-for-Beginners</span>
+                                </li>
+                                <li>
+                                    <span lang="ko">인터랙티브 웹 연출</span><span lang="en">Interactive web effects</span>
+                                    <span class="ref" translate="no">Horror-Glitch</span>
+                                </li>
+                            </ul>
+                        </section>
+                    </div>
+
+                    <div class="col">
+                        <section class="sec" aria-labelledby="s3">
+                            <h2 class="sec-h" id="s3"><span class="num">3</span>Description</h2>
+                            <div class="prose">
+                                <p class="lede" translate="no">Expanding <mark>System</mark> Logic.</p>
+                                <p lang="ko">
+                                    YG1110은 단순한 응답을 넘어, 사용자와 상호작용하는 챗봇을 설계하는 개발자입니다.
+                                    자동화와 챗봇 로직 설계에 강점이 있으며, Discord.js와 메신저봇R로 수많은 사용자와 소통하는 봇을 만들어 왔습니다.
+                                </p>
+                                <p lang="en">
+                                    YG1110 is a developer who designs chatbots that interact with users beyond simple
+                                    responses. Specializing in automation and chatbot logic, I have built bots that talk with
+                                    many users through Discord.js and MessengerBotR.
+                                </p>
+                                <p lang="ko">
+                                    현재는 그 경험을 웹 인터페이스로 시각화하며, 웹 기술을 통해 더 넓은 플랫폼으로 확장하고 있습니다.
+                                </p>
+                                <p lang="en">
+                                    I am now visualizing that experience through web interfaces and expanding to broader
+                                    platforms with web technologies.
+                                </p>
+                            </div>
+
+                            <div class="die-row">
+                                <figure class="die">
+                                    <div class="die-frame">
+                                        <img src="../assets/profile.jpg" width="1680" height="1680"
+                                            alt="개발자 YeongGyu1110 프로필 사진"
+                                            data-alt-ko="개발자 YeongGyu1110 프로필 사진"
+                                            data-alt-en="Profile photo of developer YeongGyu1110">
+                                        <span class="die-tag" aria-hidden="true" translate="no">YG1110</span>
+                                    </div>
+                                    <figcaption>
+                                        <b>Figure 1.</b>
+                                        <span lang="ko">다이 사진 (실물)</span><span lang="en">Die Photograph (Actual)</span>
+                                    </figcaption>
+                                </figure>
+
+                                <table class="ds-table kv">
+                                    <caption><b>Table 1.</b> Device Information</caption>
+                                    <tbody translate="no">
+                                        <tr><th scope="row">PART</th><td>YG1110</td></tr>
+                                        <tr><th scope="row">DEVELOPER</th><td>YeongGyu1110</td></tr>
+                                        <tr><th scope="row">ROLE</th><td>Interactive Developer</td></tr>
+                                        <tr><th scope="row">MAIN</th><td>JS_CHATBOT</td></tr>
+                                        <tr><th scope="row">STATUS</th><td><span class="st on">ACTIVE</span> · CODING</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <figure class="fig">
+                    <div class="fig-scroll">
+                        <svg class="diagram block-diagram" viewBox="0 6 620 180" role="img"
+                            aria-labelledby="fig2-title">
+                            <title id="fig2-title">Simplified block diagram: user messages, events and API data enter an
+                                input interface, pass through an intent parser and an automation engine into a logic core,
+                                which outputs chat responses, web UI and mobile UI.</title>
+                            <defs>
+                                <marker id="arw" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="5.5"
+                                    markerHeight="5.5" orient="auto-start-reverse">
+                                    <path d="M0,0 L8,4 L0,8 z" class="d-arrowhead" />
+                                </marker>
+                            </defs>
+
+                            <!-- external inputs -->
+                            <g class="d-ext" text-anchor="end">
+                                <text x="92" y="67" lang="ko">사용자 메시지</text>
+                                <text x="92" y="67" lang="en">User Message</text>
+                                <text x="92" y="108" lang="ko">이벤트 · 예약</text>
+                                <text x="92" y="108" lang="en">Event · Schedule</text>
+                                <text x="92" y="149" lang="ko">REST API · 데이터</text>
+                                <text x="92" y="149" lang="en">REST API · Data</text>
+                            </g>
+                            <g class="d-wire">
+                                <path d="M96,64 H110" marker-end="url(#arw)" />
+                                <path d="M96,105 H110" marker-end="url(#arw)" />
+                                <path d="M96,146 H110" marker-end="url(#arw)" />
+                            </g>
+
+                            <!-- device boundary -->
+                            <rect class="d-boundary" x="116" y="12" width="352" height="170" />
+                            <text class="d-devname" x="124" y="27">YG1110</text>
+                            <g class="d-pinsq">
+                                <rect x="112" y="60" width="8" height="8" />
+                                <rect x="112" y="101" width="8" height="8" />
+                                <rect x="112" y="142" width="8" height="8" />
+                                <rect x="464" y="60" width="8" height="8" />
+                                <rect x="464" y="101" width="8" height="8" />
+                                <rect x="464" y="142" width="8" height="8" />
+                            </g>
+
+                            <!-- blocks -->
+                            <rect class="d-box" x="138" y="46" width="66" height="118" />
+                            <text class="d-label" x="171" y="101" text-anchor="middle">INPUT</text>
+                            <text class="d-label" x="171" y="113" text-anchor="middle">I/F</text>
+
+                            <rect class="d-box" x="226" y="46" width="96" height="46" />
+                            <text class="d-label" x="274" y="66" text-anchor="middle">INTENT</text>
+                            <text class="d-label" x="274" y="78" text-anchor="middle">PARSER</text>
+
+                            <rect class="d-box" x="226" y="118" width="96" height="46" />
+                            <text class="d-label" x="274" y="138" text-anchor="middle">AUTOMATION</text>
+                            <text class="d-label" x="274" y="150" text-anchor="middle">ENGINE</text>
+
+                            <rect class="d-box d-core" x="344" y="46" width="100" height="118" />
+                            <text class="d-label d-label-lg" x="394" y="99" text-anchor="middle">LOGIC</text>
+                            <text class="d-label d-label-lg" x="394" y="113" text-anchor="middle">CORE</text>
+                            <text class="d-note" x="394" y="130" text-anchor="middle">JS · Node.js</text>
+
+                            <!-- internal wires -->
+                            <g class="d-wire">
+                                <path d="M120,64 H136" marker-end="url(#arw)" />
+                                <path d="M120,105 H136" marker-end="url(#arw)" />
+                                <path d="M120,146 H136" marker-end="url(#arw)" />
+                                <path d="M204,69 H224" marker-end="url(#arw)" />
+                                <path d="M204,141 H224" marker-end="url(#arw)" />
+                                <path d="M322,69 H342" marker-end="url(#arw)" />
+                                <path d="M322,141 H342" marker-end="url(#arw)" />
+                                <path d="M394,46 V30 H274 V44" marker-end="url(#arw)" />
+                                <path d="M444,64 H462" marker-end="url(#arw)" />
+                                <path d="M444,105 H462" marker-end="url(#arw)" />
+                                <path d="M444,146 H462" marker-end="url(#arw)" />
+                                <path d="M472,64 H482" marker-end="url(#arw)" />
+                                <path d="M472,105 H482" marker-end="url(#arw)" />
+                                <path d="M472,146 H482" marker-end="url(#arw)" />
+                            </g>
+                            <text class="d-note" x="334" y="25" text-anchor="middle">CONTEXT</text>
+
+                            <!-- external outputs -->
+                            <g class="d-ext">
+                                <text x="487" y="62" lang="ko">채팅 응답</text>
+                                <text x="487" y="62" lang="en">Chat Response</text>
+                                <text class="d-ext-sub" x="487" y="74">Discord · KakaoTalk</text>
+                                <text x="487" y="103" lang="ko">웹 UI</text>
+                                <text x="487" y="103" lang="en">Web UI</text>
+                                <text class="d-ext-sub" x="487" y="115">HTML · CSS · JS · React</text>
+                                <text x="487" y="144" lang="ko">모바일 UI</text>
+                                <text x="487" y="144" lang="en">Mobile UI</text>
+                                <text class="d-ext-sub" x="487" y="156">Flutter</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <figcaption>
+                        <b>Figure 2.</b> Simplified Block Diagram
+                    </figcaption>
+                </figure>
+
+                <nav class="toc" aria-labelledby="toc-h">
+                    <h2 class="toc-h" id="toc-h">Table of Contents</h2>
+                    <ol>
+                        <li><a href="#s1"><span class="num">1</span><span class="t">Features</span><span class="pg">1</span></a></li>
+                        <li><a href="#s2"><span class="num">2</span><span class="t">Applications</span><span class="pg">1</span></a></li>
+                        <li><a href="#s3"><span class="num">3</span><span class="t">Description</span><span class="pg">1</span></a></li>
+                        <li><a href="#s4"><span class="num">4</span><span class="t">Pin Configuration and Functions</span><span class="pg">2</span></a></li>
+                        <li><a href="#s5"><span class="num">5</span><span class="t">Specifications</span><span class="pg">2</span></a></li>
+                        <li><a href="#s6"><span class="num">6</span><span class="t">Detailed Description</span><span class="pg">2</span></a></li>
+                        <li><a href="#s7"><span class="num">7</span><span class="t">Timing Characteristics</span><span class="pg">3</span></a></li>
+                        <li><a href="#s8"><span class="num">8</span><span class="t">Application and Implementation</span><span class="pg">3</span></a></li>
+                        <li><a href="#s9"><span class="num">9</span><span class="t">Field Test Reports</span><span class="pg">4</span></a></li>
+                        <li><a href="#s10"><span class="num">10</span><span class="t">Ordering Information</span><span class="pg">4</span></a></li>
+                        <li><a href="#s11"><span class="num">11</span><span class="t">Revision History</span><span class="pg">4</span></a></li>
+                    </ol>
+                </nav>
+
+                <p class="fineprint">
+                    <span lang="ko">※ YG1110은 실제 반도체 부품이 아니라, 개발자 YeongGyu1110을 데이터시트 형식으로 소개하는 포트폴리오입니다.
+                        자세한 내용은 마지막 페이지의 안내를 참고하세요.</span>
+                    <span lang="en">※ YG1110 is not a real semiconductor part. This is a portfolio that introduces developer
+                        YeongGyu1110 in data sheet form. See the notice on the last page.</span>
+                </p>
+            </div>
+
+            <footer class="run-foot" aria-hidden="true">
+                <span>© 2026 YeongGyu1110</span>
+                <span translate="no">yeonggyu1110.github.io/datasheet/</span>
+                <b>1</b>
+            </footer>
+        </section>
+
+        <!-- ============================ PAGE 2 ============================ -->
+        <section class="sheet" id="p2" aria-label="Page 2">
+            <header class="run-head" aria-hidden="true">
+                <b translate="no">YG1110</b>
+                <span translate="no">DS-YG1110 – DECEMBER 2026</span>
+            </header>
+
+            <div class="sheet-body">
+                <section class="sec" aria-labelledby="s4">
+                    <h2 class="sec-h" id="s4"><span class="num">4</span>Pin Configuration and Functions</h2>
+                    <p class="sec-intro">
+                        <span lang="ko">왼쪽 핀(1–8)은 다룰 수 있는 기술 스택, 오른쪽 핀(12–16)은 연결 채널입니다. 핀에 마우스를 올리면 표의 해당 행이 강조되고,
+                            채널 핀을 누르면 해당 페이지로 이동합니다.</span>
+                        <span lang="en">Left pins (1–8) are the tech stack; right pins (12–16) are contact channels. Hover a pin to
+                            highlight its row in the table, and click a channel pin to open it.</span>
+                    </p>
+
+                    <div class="pin-wrap">
+                        <figure class="fig pin-fig">
+                            <svg class="diagram pin-diagram" viewBox="0 0 240 330" aria-labelledby="fig3-title">
+                                <title id="fig3-title">YG1110 DIP-16 package, top view. Pins 1 to 8 on the left: JS, NODE,
+                                    DJS, MBR, JSX, RCT, WEB, FLT. Pins 16 to 9 on the right: GH, DC, KT, IG, TTR, and three
+                                    NC pins.</title>
+                                <path class="chip-body" d="M80,14 H108 A12,12 0 0 0 132,14 H160 V316 H80 Z" />
+                                <circle class="chip-dot" cx="94" cy="27" r="3" />
+                                <text class="chip-mark" x="126" y="165" transform="rotate(-90 126 165)"
+                                    text-anchor="middle">YG1110</text>
+                                <text class="chip-sub" x="141" y="165" transform="rotate(-90 141 165)"
+                                    text-anchor="middle">DIP-16 · REV E</text>
+
+                                <!-- left: inputs -->
+                                <g class="pin" data-pin="1"><rect class="pin-leg" x="62" y="35" width="18" height="10" /><text class="pin-no" x="87" y="43.5">1</text><text class="pin-name" x="56" y="43.5" text-anchor="end">JS</text></g>
+                                <g class="pin" data-pin="2"><rect class="pin-leg" x="62" y="71" width="18" height="10" /><text class="pin-no" x="87" y="79.5">2</text><text class="pin-name" x="56" y="79.5" text-anchor="end">NODE</text></g>
+                                <g class="pin" data-pin="3"><rect class="pin-leg" x="62" y="107" width="18" height="10" /><text class="pin-no" x="87" y="115.5">3</text><text class="pin-name" x="56" y="115.5" text-anchor="end">DJS</text></g>
+                                <g class="pin" data-pin="4"><rect class="pin-leg" x="62" y="143" width="18" height="10" /><text class="pin-no" x="87" y="151.5">4</text><text class="pin-name" x="56" y="151.5" text-anchor="end">MBR</text></g>
+                                <g class="pin" data-pin="5"><rect class="pin-leg" x="62" y="179" width="18" height="10" /><text class="pin-no" x="87" y="187.5">5</text><text class="pin-name" x="56" y="187.5" text-anchor="end">JSX</text></g>
+                                <g class="pin" data-pin="6"><rect class="pin-leg" x="62" y="215" width="18" height="10" /><text class="pin-no" x="87" y="223.5">6</text><text class="pin-name" x="56" y="223.5" text-anchor="end">RCT</text></g>
+                                <g class="pin" data-pin="7"><rect class="pin-leg" x="62" y="251" width="18" height="10" /><text class="pin-no" x="87" y="259.5">7</text><text class="pin-name" x="56" y="259.5" text-anchor="end">WEB</text></g>
+                                <g class="pin" data-pin="8"><rect class="pin-leg" x="62" y="287" width="18" height="10" /><text class="pin-no" x="87" y="295.5">8</text><text class="pin-name" x="56" y="295.5" text-anchor="end">FLT</text></g>
+
+                                <!-- right: channels (top = 16) -->
+                                <a class="pin pin-link" data-pin="16" href="https://github.com/yeonggyu1110" target="_blank" rel="noopener noreferrer" aria-label="Pin 16, GH: GitHub"><rect class="pin-leg" x="160" y="35" width="18" height="10" /><text class="pin-no" x="153" y="43.5" text-anchor="end">16</text><text class="pin-name" x="184" y="43.5">GH</text></a>
+                                <a class="pin pin-link" data-pin="15" href="https://discord.com/users/877104971265478676" target="_blank" rel="noopener noreferrer" aria-label="Pin 15, DC: Discord"><rect class="pin-leg" x="160" y="71" width="18" height="10" /><text class="pin-no" x="153" y="79.5" text-anchor="end">15</text><text class="pin-name" x="184" y="79.5">DC</text></a>
+                                <a class="pin pin-link" data-pin="14" href="https://open.kakao.com/me/yeonggyu1110" target="_blank" rel="noopener noreferrer" aria-label="Pin 14, KT: KakaoTalk"><rect class="pin-leg" x="160" y="107" width="18" height="10" /><text class="pin-no" x="153" y="115.5" text-anchor="end">14</text><text class="pin-name" x="184" y="115.5">KT</text></a>
+                                <a class="pin pin-link" data-pin="13" href="https://www.instagram.com/yeonggyu1110/" target="_blank" rel="noopener noreferrer" aria-label="Pin 13, IG: Instagram"><rect class="pin-leg" x="160" y="143" width="18" height="10" /><text class="pin-no" x="153" y="151.5" text-anchor="end">13</text><text class="pin-name" x="184" y="151.5">IG</text></a>
+                                <a class="pin pin-link" data-pin="12" href="https://ch.tetr.io/u/cys1lent" target="_blank" rel="noopener noreferrer" aria-label="Pin 12, TTR: TETR.IO"><rect class="pin-leg" x="160" y="179" width="18" height="10" /><text class="pin-no" x="153" y="187.5" text-anchor="end">12</text><text class="pin-name" x="184" y="187.5">TTR</text></a>
+                                <g class="pin pin-nc" data-pin="nc"><rect class="pin-leg" x="160" y="215" width="18" height="10" /><text class="pin-no" x="153" y="223.5" text-anchor="end">11</text><text class="pin-name" x="184" y="223.5">NC</text></g>
+                                <g class="pin pin-nc" data-pin="nc"><rect class="pin-leg" x="160" y="251" width="18" height="10" /><text class="pin-no" x="153" y="259.5" text-anchor="end">10</text><text class="pin-name" x="184" y="259.5">NC</text></g>
+                                <g class="pin pin-nc" data-pin="nc"><rect class="pin-leg" x="160" y="287" width="18" height="10" /><text class="pin-no" x="153" y="295.5" text-anchor="end">9</text><text class="pin-name" x="184" y="295.5">NC</text></g>
+                            </svg>
+                            <figcaption><b>Figure 3.</b> DIP-16 Package, Top View</figcaption>
+                        </figure>
+
+                        <div class="table-scroll">
+                            <table class="ds-table pin-table">
+                                <caption><b>Table 4-1.</b> Pin Functions</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="c">PIN</th>
+                                        <th scope="col">NAME</th>
+                                        <th scope="col" class="c">TYPE</th>
+                                        <th scope="col">DESCRIPTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-pin="1"><td class="c mono">1</td><td class="mono b" translate="no">JS</td><td class="c mono">I</td><td><span translate="no">JavaScript</span> — <span lang="ko">주력 언어</span><span lang="en">primary language</span></td></tr>
+                                    <tr data-pin="2"><td class="c mono">2</td><td class="mono b" translate="no">NODE</td><td class="c mono">I</td><td><span translate="no">Node.js</span> — <span lang="ko">봇 런타임</span><span lang="en">bot runtime</span></td></tr>
+                                    <tr data-pin="3"><td class="c mono">3</td><td class="mono b" translate="no">DJS</td><td class="c mono">I</td><td><span translate="no">Discord.js</span> — <span lang="ko">디스코드 봇</span><span lang="en">Discord bots</span></td></tr>
+                                    <tr data-pin="4"><td class="c mono">4</td><td class="mono b" translate="no">MBR</td><td class="c mono">I</td><td><span translate="no">MessengerBotR</span> — <span lang="ko">카카오톡 봇</span><span lang="en">KakaoTalk bots</span></td></tr>
+                                    <tr data-pin="5"><td class="c mono">5</td><td class="mono b" translate="no">JSX</td><td class="c mono">I</td><td><span translate="no">JSX</span> — <span lang="ko">컴포넌트 마크업</span><span lang="en">component markup</span></td></tr>
+                                    <tr data-pin="6"><td class="c mono">6</td><td class="mono b" translate="no">RCT</td><td class="c mono">I</td><td><span translate="no">React.js</span> — <span lang="ko">선언형 UI</span><span lang="en">declarative UI</span></td></tr>
+                                    <tr data-pin="7"><td class="c mono">7</td><td class="mono b" translate="no">WEB</td><td class="c mono">I</td><td><span translate="no">HTML5 &amp; CSS3</span> — <span lang="ko">웹 표준 마크업</span><span lang="en">standards-based markup</span></td></tr>
+                                    <tr data-pin="8"><td class="c mono">8</td><td class="mono b" translate="no">FLT</td><td class="c mono">I</td><td><span translate="no">Flutter</span> — <span lang="ko">크로스 플랫폼 앱</span><span lang="en">cross-platform apps</span></td></tr>
+                                    <tr data-pin="nc"><td class="c mono">9–11</td><td class="mono b" translate="no">NC</td><td class="c mono">—</td><td><span lang="ko">연결 없음. 다음 확장을 위해 예약</span><span lang="en">No connection. Reserved for expansion</span></td></tr>
+                                    <tr data-pin="12"><td class="c mono">12</td><td class="mono b" translate="no">TTR</td><td class="c mono">I/O</td><td><a href="https://ch.tetr.io/u/cys1lent" target="_blank" rel="noopener noreferrer" translate="no">TETR.IO</a> — <span lang="ko">플레이어 프로필</span><span lang="en">player profile</span></td></tr>
+                                    <tr data-pin="13"><td class="c mono">13</td><td class="mono b" translate="no">IG</td><td class="c mono">I/O</td><td><a href="https://www.instagram.com/yeonggyu1110/" target="_blank" rel="noopener noreferrer" translate="no">Instagram</a> — <span lang="ko">팔로우</span><span lang="en">follow</span></td></tr>
+                                    <tr data-pin="14"><td class="c mono">14</td><td class="mono b" translate="no">KT</td><td class="c mono">I/O</td><td><a href="https://open.kakao.com/me/yeonggyu1110" target="_blank" rel="noopener noreferrer" translate="no">KakaoTalk</a> — <span lang="ko">오픈 프로필</span><span lang="en">open profile</span></td></tr>
+                                    <tr data-pin="15"><td class="c mono">15</td><td class="mono b" translate="no">DC</td><td class="c mono">I/O</td><td><a href="https://discord.com/users/877104971265478676" target="_blank" rel="noopener noreferrer" translate="no">Discord</a> — <span lang="ko">다이렉트 메시지</span><span lang="en">direct message</span></td></tr>
+                                    <tr data-pin="16"><td class="c mono">16</td><td class="mono b" translate="no">GH</td><td class="c mono">I/O</td><td><a href="https://github.com/yeonggyu1110" target="_blank" rel="noopener noreferrer" translate="no">GitHub</a> — <span lang="ko">소스 코드</span><span lang="en">source code</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="sec" aria-labelledby="s5">
+                    <h2 class="sec-h" id="s5"><span class="num">5</span>Specifications</h2>
+                    <h3 class="sub-h" id="s5-1"><span class="num">5.1</span>Electrical Characteristics</h3>
+                    <div class="table-scroll">
+                        <table class="ds-table ec-table" aria-labelledby="s5-1">
+                            <caption>
+                                <b>Table 5-1.</b>
+                                <span lang="ko">측정 조건: GitHub 공개 데이터, 페이지를 연 시점</span>
+                                <span lang="en">Conditions: public GitHub data, at page load</span>
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">PARAMETER</th>
+                                    <th scope="col">SYMBOL</th>
+                                    <th scope="col">TEST CONDITIONS</th>
+                                    <th scope="col" class="c">MIN</th>
+                                    <th scope="col" class="c">TYP<sup>(1)</sup></th>
+                                    <th scope="col" class="c">MAX</th>
+                                    <th scope="col">UNIT</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span lang="ko">수록 응용 사례</span><span lang="en">Documented applications</span></td>
+                                    <td class="mono" translate="no">N<sub>APP</sub></td>
+                                    <td><span lang="ko">이 문서 §8 수록 항목</span><span lang="en">Entries in §8 of this document</span></td>
+                                    <td class="c">—</td>
+                                    <td class="c mono b"><span data-stat="projects">16</span></td>
+                                    <td class="c">—</td>
+                                    <td class="mono">ea</td>
+                                </tr>
+                                <tr>
+                                    <td><span lang="ko">공개 저장소</span><span lang="en">Public repositories</span></td>
+                                    <td class="mono" translate="no">N<sub>REPO</sub></td>
+                                    <td><span lang="ko">GitHub API, 포크 제외</span><span lang="en">GitHub API, forks excluded</span></td>
+                                    <td class="c">—</td>
+                                    <td class="c mono b"><span data-stat="repos">25</span></td>
+                                    <td class="c">—</td>
+                                    <td class="mono">repo</td>
+                                </tr>
+                                <tr>
+                                    <td><span lang="ko">배포된 라이브 사이트</span><span lang="en">Deployed live sites</span></td>
+                                    <td class="mono" translate="no">N<sub>LIVE</sub></td>
+                                    <td><span lang="ko">GitHub Pages 또는 외부 홈페이지가 있는 저장소</span><span lang="en">Repos with GitHub Pages or an external homepage</span></td>
+                                    <td class="c">—</td>
+                                    <td class="c mono b"><span data-stat="sites">16</span></td>
+                                    <td class="c">—</td>
+                                    <td class="mono">site</td>
+                                </tr>
+                                <tr>
+                                    <td><span lang="ko">누적 커밋</span><span lang="en">Total commits</span></td>
+                                    <td class="mono" translate="no">N<sub>CMT</sub></td>
+                                    <td><span lang="ko">GitHub 커밋 검색, </span><span lang="en">GitHub commit search, </span><span class="mono" translate="no">author:YeongGyu1110</span></td>
+                                    <td class="c">—</td>
+                                    <td class="c mono b"><span data-stat="commits">1,058</span></td>
+                                    <td class="c">—</td>
+                                    <td class="mono">commit</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="tnote">
+                        (1)
+                        <span lang="ko">TYP 값은 페이지를 열 때 GitHub API로 측정합니다. 측정에 실패하면 2026년 12월 기준값을 표시합니다.</span>
+                        <span lang="en">Measured via the GitHub API at page load; falls back to December 2026 reference values.</span>
+                        <span class="live-note"><span class="live-dot" aria-hidden="true"></span><span lang="ko">측정 시각</span><span lang="en">Measured</span>
+                            <span class="mono" data-measured translate="no">2026-12 (REF)</span></span>
+                    </p>
+
+                    <h3 class="sub-h" id="s5-2"><span class="num">5.2</span>Typical Characteristics</h3>
+                    <figure class="fig chart-fig">
+                        <div class="fig-scroll">
+                            <div class="chart-box" data-chart="repos">
+                                <svg class="diagram chart" viewBox="0 0 620 104" role="img"
+                                    aria-labelledby="fig51-title fig51-desc">
+                                    <title id="fig51-title">Cumulative public repositories vs. time</title>
+                                    <desc id="fig51-desc" data-chart-desc></desc>
+                                    <g data-chart-plot></g>
+                                </svg>
+                                <div class="chart-tip" aria-hidden="true" hidden></div>
+                            </div>
+                        </div>
+                        <figcaption>
+                            <b>Figure 5-1.</b> Cumulative Public Repositories vs. Time
+                            <span class="fig-note">
+                                <span lang="ko">점 하나가 저장소 하나이며, Table 5-1의 N<sub>REPO</sub> · N<sub>LIVE</sub>와 같은 데이터입니다.</span>
+                                <span lang="en">One dot per repository; same data as N<sub>REPO</sub> and N<sub>LIVE</sub> in Table 5-1.</span>
+                            </span>
+                        </figcaption>
+                        <table class="sr-only" data-chart-table>
+                            <caption>Public repositories by creation date</caption>
+                            <thead><tr><th scope="col">Repository</th><th scope="col">Created</th><th scope="col">Live site</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </figure>
+                    <script type="application/json" id="repo-snapshot">
+                        [["2025-03-03",0,"YeongGyu1110"],["2025-09-25",1,"JS-for-Beginners"],["2025-12-22",1,"class-layout"],["2026-01-03",1,"prism-chat"],["2026-01-04",1,"magic-age-guesser"],["2026-01-12",0,"learn-html-css"],["2026-01-19",1,"Horror-Glitch"],["2026-02-02",0,"learn-react"],["2026-02-12",1,"yeonggyu1110.github.io"],["2026-02-14",0,"discord.js-sendbox"],["2026-02-19",1,"jigyeon.github.io"],["2026-02-24",1,"jigyeon-unprofessional.github.io"],["2026-03-13",1,"gamdog"],["2026-04-03",1,"3dPrinter"],["2026-05-15",0,"messengerBot-sendbox"],["2026-07-07",1,"card-flip"],["2026-07-07",1,"excel-answer-checker"],["2026-07-14",1,"school-apps"],["2026-07-15",1,"clean-assign"],["2026-09-09",1,"successful-work-life"],["2026-09-14",0,"codetree"],["2026-09-27",1,"maeil-mail-reborn"],["2026-10-21",0,"github-grass-widget"],["2026-10-27",0,"maeil-mail-reborn-memo"],["2026-11-15",0,"maeil-mail-reborn-app"]]
+                    </script>
+                </section>
+
+                <section class="sec" aria-labelledby="s6">
+                    <h2 class="sec-h" id="s6"><span class="num">6</span>Detailed Description</h2>
+                    <div class="feat-grid">
+                        <div class="feat">
+                            <h3 class="sub-h"><span class="num">6.1</span>Chatbot Logic</h3>
+                            <p><span lang="ko">Discord.js와 메신저봇R로 디스코드 · 카카오톡 봇을 개발합니다. 사용자의 의도를 파악하고 대응하는 로직을 설계합니다.</span><span lang="en">Builds Discord and KakaoTalk bots whose logic reads and answers user intent.</span></p>
+                        </div>
+                        <div class="feat">
+                            <h3 class="sub-h"><span class="num">6.2</span>Automation</h3>
+                            <p><span lang="ko">반복적인 작업을 자동화하고 효율적인 알고리즘을 설계합니다.</span><span lang="en">Automates repetitive tasks and designs efficient algorithms.</span></p>
+                        </div>
+                        <div class="feat">
+                            <h3 class="sub-h"><span class="num">6.3</span>Web Frontend</h3>
+                            <p><span lang="ko">HTML, CSS, React로 견고한 웹 인터페이스를 구축합니다.</span><span lang="en">Builds robust web UIs with HTML, CSS, and React.</span></p>
+                        </div>
+                        <div class="feat">
+                            <h3 class="sub-h"><span class="num">6.4</span>Multi-Platform</h3>
+                            <p><span lang="ko">Flutter 경험을 바탕으로 다양한 플랫폼 환경을 이해합니다.</span><span lang="en">Understands many platforms through Flutter experience.</span></p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="run-foot" aria-hidden="true">
+                <span>© 2026 YeongGyu1110</span>
+                <span translate="no">yeonggyu1110.github.io/datasheet/</span>
+                <b>2</b>
+            </footer>
+        </section>
+
+        <!-- ============================ PAGE 3 ============================ -->
+        <section class="sheet" id="p3" aria-label="Page 3">
+            <header class="run-head" aria-hidden="true">
+                <b translate="no">YG1110</b>
+                <span translate="no">DS-YG1110 – DECEMBER 2026</span>
+            </header>
+
+            <div class="sheet-body">
+                <section class="sec" aria-labelledby="s7">
+                    <h2 class="sec-h" id="s7"><span class="num">7</span>Timing Characteristics</h2>
+                    <p class="sec-intro">
+                        <span lang="ko">개발 이력을 신호 파형으로 나타냅니다. 한 번 올라간 신호는 내려가지 않고, 다음 단계의 기반이 됩니다.</span>
+                        <span lang="en">The development log drawn as signal waveforms. Once a signal goes high it stays high and
+                            becomes the base for the next stage.</span>
+                    </p>
+
+                    <figure class="fig">
+                        <div class="fig-scroll">
+                            <svg class="diagram timing js-draw" viewBox="0 0 620 192" role="img"
+                                aria-labelledby="fig4-title">
+                                <title id="fig4-title">Development timing diagram. The CHATBOT signal goes high at t0
+                                    (stage 01, origin), MOBILE at t1 (stage 02, focus), and WEB at t2 (stage 03, current),
+                                    where it is still expanding. Every signal stays high once raised.</title>
+                                <defs>
+                                    <marker id="arw-t" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="5"
+                                        markerHeight="5" orient="auto-start-reverse">
+                                        <path d="M0,0 L8,4 L0,8 z" class="d-arrowhead" />
+                                    </marker>
+                                    <marker id="arw-c" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="5"
+                                        markerHeight="5" orient="auto-start-reverse">
+                                        <path d="M0,0 L8,4 L0,8 z" class="d-arrowhead-coral" />
+                                    </marker>
+                                </defs>
+
+                                <!-- time grid -->
+                                <g class="t-grid">
+                                    <path d="M140,14 V172" />
+                                    <path d="M300,14 V172" />
+                                    <path d="M460,14 V172" />
+                                </g>
+                                <g class="t-axis" text-anchor="middle">
+                                    <text x="140" y="186">t<tspan dy="2" font-size="7">0</tspan></text>
+                                    <text x="300" y="186">t<tspan dy="2" font-size="7">1</tspan></text>
+                                    <text x="460" y="186">t<tspan dy="2" font-size="7">2</tspan></text>
+                                    <text x="592" y="186">NOW</text>
+                                </g>
+
+                                <!-- signal names -->
+                                <g class="t-name">
+                                    <text x="6" y="39">STAGE</text>
+                                    <text x="6" y="81">CHATBOT</text>
+                                    <text x="6" y="119">MOBILE</text>
+                                    <text x="6" y="157">WEB</text>
+                                </g>
+
+                                <!-- stage bus -->
+                                <path class="t-idle" d="M96,36 H134" />
+                                <path class="t-bus" d="M134,36 L140,26 H294 L300,36 L294,46 H140 Z" />
+                                <path class="t-bus" d="M300,36 L306,26 H454 L460,36 L454,46 H306 Z" />
+                                <path class="t-bus t-bus-now" d="M460,36 L466,26 H610 V46 H466 Z" />
+                                <g class="t-busl" text-anchor="middle">
+                                    <text x="220" y="39.5">01 ORIGIN</text>
+                                    <text x="380" y="39.5">02 FOCUS</text>
+                                    <text x="535" y="39.5">03 CURRENT</text>
+                                </g>
+
+                                <!-- signals -->
+                                <path class="sig sig-coral" pathLength="1" style="--d:.1s" d="M96,88 H138 L142,68 H610" />
+                                <path class="sig" pathLength="1" style="--d:.35s" d="M96,126 H298 L302,106 H610" />
+                                <path class="sig" pathLength="1" style="--d:.6s" d="M96,164 H458 L462,144 H566" />
+                                <path class="sig sig-dash" pathLength="1" style="--d:1.2s" d="M570,144 H608"
+                                    marker-end="url(#arw-c)" />
+                                <text class="t-exp" x="566" y="138" text-anchor="end">EXPANDING</text>
+
+                                <!-- setup intervals -->
+                                <g class="t-dim">
+                                    <path d="M146,97 H296" marker-start="url(#arw-t)" marker-end="url(#arw-t)" />
+                                    <path d="M306,135 H456" marker-start="url(#arw-t)" marker-end="url(#arw-t)" />
+                                </g>
+                                <g class="t-diml" text-anchor="middle">
+                                    <rect x="203" y="91" width="36" height="12" />
+                                    <text x="221" y="100.5">t<tspan dy="2" font-size="6.5">SU1</tspan></text>
+                                    <rect x="363" y="129" width="36" height="12" />
+                                    <text x="381" y="138.5">t<tspan dy="2" font-size="6.5">SU2</tspan></text>
+                                </g>
+                            </svg>
+                        </div>
+                        <figcaption>
+                            <b>Figure 4.</b> Development Timing Diagram
+                            <span class="fig-note">
+                                <span class="mono" translate="no">t<sub>SU</sub></span>
+                                <span lang="ko">(setup): 앞 단계의 경험이 다음 단계의 기반이 되는 구간</span>
+                                <span lang="en">(setup): the interval in which one stage becomes the base for the next</span>
+                            </span>
+                        </figcaption>
+                    </figure>
+
+                    <div class="table-scroll">
+                        <table class="ds-table stage-table">
+                            <caption><b>Table 7-1.</b> Timing Requirements</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">STAGE</th>
+                                    <th scope="col" class="c">SYMBOL</th>
+                                    <th scope="col">MILESTONE</th>
+                                    <th scope="col">DESCRIPTION</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="mono b" translate="no">01 ORIGIN</td>
+                                    <td class="c mono" translate="no">t<sub>0</sub></td>
+                                    <td class="b" translate="no">Chatbot Architecture</td>
+                                    <td><span lang="ko">Discord.js와 MessengerBotR로 복잡한 로직을 처리하는 챗봇을 구현했습니다. 사용자의 의도를 파악하고 대응하는 알고리즘을 깊이 연구했습니다.</span><span lang="en">Implemented chatbots that handle complex logic with Discord.js and MessengerBotR, researching algorithms that understand and respond to user intent.</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="mono b" translate="no">02 FOCUS</td>
+                                    <td class="c mono" translate="no">t<sub>1</sub></td>
+                                    <td class="b" translate="no">Mobile Experience</td>
+                                    <td><span lang="ko">Flutter로 크로스 플랫폼 개발을 경험하며 UI/UX에 대한 기본 감각과 구조적인 사고방식을 익혔습니다.</span><span lang="en">Experienced cross-platform development with Flutter, gaining a basic sense of UI/UX and a structural mindset.</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="mono b" translate="no">03 CURRENT</td>
+                                    <td class="c mono" translate="no">t<sub>2</sub></td>
+                                    <td class="b" translate="no">Expanding to Web</td>
+                                    <td><span lang="ko">텍스트 기반 인터랙션을 넘어, HTML/CSS와 React를 학습하며 시각적인 웹 프론트엔드로 기술 스택을 넓히고 있습니다.</span><span lang="en">Moving beyond text-based interaction, expanding into visual web frontend by learning HTML/CSS and React.</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="sec" aria-labelledby="s8">
+                    <h2 class="sec-h" id="s8"><span class="num">8</span>Application and Implementation</h2>
+                    <h3 class="sub-h"><span class="num">8.1</span>Typical Applications</h3>
+                    <p class="sec-intro">
+                        <span lang="ko">직접 개발한 프로젝트를 응용 사례로 정리했습니다. 소스는
+                            <span class="mono" translate="no">github.com/YeongGyu1110/&lt;이름&gt;</span>, 라이브 사이트는
+                            <span class="mono" translate="no">yeonggyu1110.github.io/&lt;이름&gt;/</span>에서 볼 수 있습니다.</span>
+                        <span lang="en">Projects I built, listed as application examples. Source code lives at
+                            <span class="mono" translate="no">github.com/YeongGyu1110/&lt;name&gt;</span> and live sites at
+                            <span class="mono" translate="no">yeonggyu1110.github.io/&lt;name&gt;/</span>.</span>
+                    </p>
+
+                    <div class="table-scroll">
+                        <table class="ds-table app-table">
+                            <caption><b>Table 8-1.</b> Application Examples</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="c">NO.</th>
+                                    <th scope="col">APPLICATION</th>
+                                    <th scope="col">DESCRIPTION</th>
+                                    <th scope="col">STACK</th>
+                                    <th scope="col">STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="grp"><th scope="colgroup" colspan="5">CHATBOT LOGIC</th></tr>
+                                <tr data-app>
+                                    <td class="c mono">A1</td>
+                                    <td><a class="app-name" href="https://github.com/YeongGyu1110/kakaoTalkBots" target="_blank" rel="noopener noreferrer" translate="no">kakaoTalkBots</a></td>
+                                    <td><span lang="ko">메신저봇 프레임워크로 처음 만든 채팅 응답 스크립트 모음. 기록 · 보관용 저장소입니다.</span><span lang="en">Early chat-response scripts built on the MessengerBot framework, kept as an archive.</span></td>
+                                    <td class="stack" translate="no">JavaScript · Rhino</td>
+                                    <td class="status"><span class="st on">ONLINE</span></td>
+                                </tr>
+                                <tr data-app>
+                                    <td class="c mono">A2</td>
+                                    <td><a class="app-name" href="https://github.com/YeongGyu1110/DiscordBot_Examples" target="_blank" rel="noopener noreferrer" translate="no">DiscordBot_Examples</a></td>
+                                    <td><span lang="ko">REST API 연동(이미지 · 날씨 · 번역), 진법 변환 · 모스부호 · 아스키 아트, 한글 자모 분리까지 담은 유틸리티 봇 예제 모음.</span><span lang="en">Utility bot examples: REST APIs (images, weather, translation), base conversion, Morse code, ASCII art, and Korean jamo splitting.</span></td>
+                                    <td class="stack" translate="no">Discord.js · Node.js · REST API</td>
+                                    <td class="status"><span class="st on">ONLINE</span></td>
+                                </tr>
+
+                                <tr class="grp"><th scope="colgroup" colspan="5">WEB DEVELOPMENT</th></tr>
+                                <tr data-app>
+                                    <td class="c mono">A3</td>
+                                    <td><a class="app-name" href="https://github.com/YeongGyu1110/yeonggyu1110.github.io" target="_blank" rel="noopener noreferrer" translate="no">YeongGyu1110.github.io</a></td>
+                                    <td><span lang="ko">사이버펑크 터미널 UI 컨셉의 개인 포트폴리오. 바닐라 JS와 CSS 애니메이션으로 구현했습니다.</span><span lang="en">Personal portfolio with a cyberpunk terminal UI, built with vanilla JS and CSS animation.</span></td>
+                                    <td class="stack" translate="no">HTML5 · CSS3 · Vanilla JS</td>
+                                    <td class="status"><span class="st on">ONLINE</span><a class="live" href="https://yeonggyu1110.github.io/" target="_blank" rel="noopener noreferrer">LIVE ↗</a></td>
+                                </tr>
+                                <tr data-app>
+                                    <td class="c mono">A4</td>
+                                    <td><a class="app-name" href="https://github.com/YeongGyu1110/JS-for-Beginners" target="_blank" rel="noopener noreferrer" translate="no">JS-for-Beginners</a></td>
+                                    <td><span lang="ko">입문자용 자바스크립트 학습 가이드. 마크다운 문서 뷰어와 검색 기능을 직접 구현했습니다.</span><span lang="en">JavaScript guide for beginners with a self-built Markdown viewer and search.</span></td>
+                                    <td class="stack" translate="no">HTML5 · CSS3 · Vanilla JS · Markdown</td>
+                                    <td class="status"><span class="st on">ONLINE</span><a class="live" href="https://yeonggyu1110.github.io/JS-for-Beginners/" target="_blank" rel="noopener noreferrer">LIVE ↗</a></td>
+                                </tr>
+                                <tr data-app>
+                                    <td class="c mono">A5</td>
+                                    <td><a class="app-name" href="https://github.com/YeongGyu1110/school-apps" target="_blank" rel="noopener noreferrer" translate="no">school-apps</a></td>
+                                    <td><span lang="ko">시험 감독 배정 · 자리 배치 · 청소 구역 배정 등 학교 업무 도구를 모은 앱 런처.</span><span lang="en">App launcher for school-work tools: proctor scheduling, seating, cleaning duty.</span></td>
+                                    <td class="stack" translate="no">HTML5 · CSS3 · Vanilla JS · JSON</td>
+                                    <td class="status"><span class="st on">ONLINE</span><a class="live" href="https://yeonggyu1110.github.io/school-apps/" target="_blank" rel="noopener noreferrer">LIVE ↗</a></td>
+                                </tr>
+                                <tr data-app>
+                                    <td class="c mono">A6</td>
+                                    <td><a class="app-name" href="https://github.com/YeongGyu1110/class-layout" target="_blank" rel="noopener noreferrer" translate="no">class-layout</a></td>
+                                    <td><span lang="ko">랜덤 배치 · 파트너 매칭 · 빠른 좌석 선정을 지원하는 좌석 배치 도구.</span><span lang="en">Seat arrangement tool with random placement, partner matching, and quick selection.</span></td>
+                                    <td class="stack" translate="no">HTML5 · CSS3 · Vanilla JS</td>
+                                    <td class="status"><span class="st on">ONLINE</span><a class="live" href="https://yeonggyu1110.github.io/class-layout/" target="_blank" rel="noopener noreferrer">LIVE ↗</a></td>
+                                </tr>
+                                <tr data-app>
+                                    <td class="c mono">A7</td>
+                                    <td><a class="app-name" href="https://github.com/YeongGyu1110/prism-chat" target="_blank" rel="noopener noreferrer" translate="no">prism-chat</a></td>
+                                    <td><span lang="ko">중앙 서버 없이 WebRTC P2P 데이터 채널로 직접 연결하는 1:1 메시징.</span><span lang="en">Serverless 1:1 messaging over direct WebRTC P2P data channels.</span></td>
+                                    <td class="stack" translate="no">WebRTC · P2P · Vanilla JS</td>
+                                    <td class="status"><span class="st on">ONLINE</span><a class="live" href="https://yeonggyu1110.github.io/prism-chat/" target="_blank" rel="noopener noreferrer">LIVE ↗</a></td>
+                                </tr>
+                                <tr data-app>
+                                    <td class="c mono">A8</td>
+                                    <td><a class="app-name" href="https://github.com/YeongGyu1110/magic-age-guesser" target="_blank" rel="noopener noreferrer" translate="no">magic-age-guesser</a></td>
+                                    <td><span lang="ko">5가지 질문과 수리 알고리즘으로 나이를 추론하는 웹 앱.</span><span lang="en">Web app that infers age from five questions and a numeric algorithm.</span></td>
+                                    <td class="stack" translate="no">HTML5 · CSS3 · Vanilla JS</td>
+                                    <td class="status"><span class="st on">ONLINE</span><a class="live" href="https://yeonggyu1110.github.io/magic-age-guesser/" target="_blank" rel="noopener noreferrer">LIVE ↗</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="run-foot" aria-hidden="true">
+                <span>© 2026 YeongGyu1110</span>
+                <span translate="no">yeonggyu1110.github.io/datasheet/</span>
+                <b>3</b>
+            </footer>
+        </section>
+
+        <!-- ============================ PAGE 4 ============================ -->
+        <section class="sheet" id="p4" aria-label="Page 4">
+            <header class="run-head" aria-hidden="true">
+                <b translate="no">YG1110</b>
+                <span translate="no">DS-YG1110 – DECEMBER 2026</span>
+            </header>
+
+            <div class="sheet-body">
+                <div class="table-scroll">
+                    <table class="ds-table app-table">
+                        <caption><b>Table 8-1.</b> Application Examples (continued)</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" class="c">NO.</th>
+                                <th scope="col">APPLICATION</th>
+                                <th scope="col">DESCRIPTION</th>
+                                <th scope="col">STACK</th>
+                                <th scope="col">STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="grp"><th scope="colgroup" colspan="5">WEB DEVELOPMENT (CONT.)</th></tr>
+                            <tr data-app>
+                                <td class="c mono">A9</td>
+                                <td><a class="app-name" href="https://github.com/YeongGyu1110/Horror-Glitch" target="_blank" rel="noopener noreferrer" translate="no">Horror-Glitch</a></td>
+                                <td><span lang="ko">CSS · JS로 공포 효과, 글리치, 점프스케어 연출을 실험한 프로젝트.</span><span lang="en">Experiments in horror effects, glitches, and jump scares with CSS and JS.</span></td>
+                                <td class="stack" translate="no">HTML5 · CSS3 · Vanilla JS</td>
+                                <td class="status"><span class="st on">ONLINE</span><a class="live" href="https://yeonggyu1110.github.io/Horror-Glitch/" target="_blank" rel="noopener noreferrer">LIVE ↗</a></td>
+                            </tr>
+                            <tr data-app>
+                                <td class="c mono">A10</td>
+                                <td><span class="app-name" translate="no">make-your-chatBot</span></td>
+                                <td><span lang="ko">브라우저에서 채팅 반응형 봇을 설계하고 실시간으로 시뮬레이션하는 개발 도구.</span><span lang="en">Tool for designing chat bots in the browser and simulating them live.</span></td>
+                                <td class="stack" translate="no">Vanilla JS · eval()</td>
+                                <td class="status"><span class="st off">OFFLINE</span></td>
+                            </tr>
+                            <tr data-app>
+                                <td class="c mono">A11</td>
+                                <td><span class="app-name" translate="no">web-cmd</span></td>
+                                <td><span lang="ko">웹에서 만든 챗봇 로직을 로컬 환경에서 실행하도록 연동하는 시스템.</span><span lang="en">System that runs chatbot logic built on the web in a local environment.</span></td>
+                                <td class="stack" translate="no">HTML5 · CSS3 · Vanilla JS</td>
+                                <td class="status"><span class="st off">OFFLINE</span></td>
+                            </tr>
+
+                            <tr class="grp"><th scope="colgroup" colspan="5">STUDIES</th></tr>
+                            <tr data-app>
+                                <td class="c mono">A12</td>
+                                <td><a class="app-name" href="https://github.com/YeongGyu1110/learn-html-css" target="_blank" rel="noopener noreferrer" translate="no">learn-html-css</a></td>
+                                <td><span lang="ko">시맨틱 마크업과 반응형 레이아웃 중심의 HTML5 · CSS3 학습 기록.</span><span lang="en">HTML5/CSS3 study notes on semantic markup and responsive layout.</span></td>
+                                <td class="stack" translate="no">HTML5 · CSS3</td>
+                                <td class="status"><span class="st on">ONLINE</span></td>
+                            </tr>
+                            <tr data-app>
+                                <td class="c mono">A13</td>
+                                <td><a class="app-name" href="https://github.com/YeongGyu1110/learn-react" target="_blank" rel="noopener noreferrer" translate="no">learn-react</a></td>
+                                <td><span lang="ko">컴포넌트 아키텍처, 가상 DOM, 상태 관리를 다룬 React 학습.</span><span lang="en">React study of components, the virtual DOM, and state management.</span></td>
+                                <td class="stack" translate="no">React · JS</td>
+                                <td class="status"><span class="st on">ONLINE</span></td>
+                            </tr>
+                            <tr data-app>
+                                <td class="c mono">A14</td>
+                                <td><span class="app-name" translate="no">learn-javascript</span></td>
+                                <td><span lang="ko">실행 컨텍스트 · 프로토타입부터 ES6+까지 다룬 자바스크립트 학습.</span><span lang="en">JavaScript study from execution context and prototypes to ES6+.</span></td>
+                                <td class="stack" translate="no">JavaScript · ES6</td>
+                                <td class="status"><span class="st off">OFFLINE</span></td>
+                            </tr>
+
+                            <tr class="grp"><th scope="colgroup" colspan="5">SANDBOX</th></tr>
+                            <tr data-app>
+                                <td class="c mono">A15</td>
+                                <td><a class="app-name" href="https://github.com/YeongGyu1110/discord.js-sendbox" target="_blank" rel="noopener noreferrer" translate="no">discord.js-sendbox</a></td>
+                                <td><span lang="ko">Discord.js 기능과 비동기 처리를 실험하는 샌드박스.</span><span lang="en">Sandbox for Discord.js features and async handling.</span></td>
+                                <td class="stack" translate="no">Discord.js · Node.js</td>
+                                <td class="status"><span class="st on">ONLINE</span></td>
+                            </tr>
+                            <tr data-app>
+                                <td class="c mono">A16</td>
+                                <td><span class="app-name" translate="no">javascript-sendbox</span></td>
+                                <td><span lang="ko">참조 타입, 깊은/얕은 복사, ES6+ 문법을 코드로 분석하는 실험실.</span><span lang="en">Lab analyzing reference types, deep/shallow copy, and ES6+ in code.</span></td>
+                                <td class="stack" translate="no">JavaScript · ES6+</td>
+                                <td class="status"><span class="st off">OFFLINE</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <section class="sec" aria-labelledby="s9">
+                    <h2 class="sec-h" id="s9"><span class="num">9</span>Field Test Reports</h2>
+                    <p class="sec-intro">
+                        <span lang="ko">최신 기술 트렌드와 현장의 인사이트를 수집합니다.</span>
+                        <span lang="en">Collecting the latest tech trends and insights from the field.</span>
+                    </p>
+                    <div class="fig-pair">
+                        <figure class="fig photo">
+                            <a href="https://event-us.kr/gdgincheon/event/116226" target="_blank" rel="noopener noreferrer">
+                                <img src="../assets/moment/moment1.jpg" width="4080" height="1884"
+                                    alt="2025년 12월 6일, DEVFEST INCHEON 2025 행사의 '2026년: LLM 다음의 이야기' 세션 사진"
+                                    data-alt-ko="2025년 12월 6일, DEVFEST INCHEON 2025 행사의 '2026년: LLM 다음의 이야기' 세션 사진"
+                                    data-alt-en="December 6, 2025. The '2026: The Story After LLM' session at DEVFEST INCHEON 2025">
+                            </a>
+                            <figcaption>
+                                <b>Figure 5.</b> <span translate="no">DEVFEST INCHEON 2025</span> · <span class="mono">2025-12-06</span><br>
+                                <span lang="ko">세션 ‘2026년: LLM 다음의 이야기’</span><span lang="en">Session “2026: The Story After LLM”</span>
+                            </figcaption>
+                        </figure>
+                        <figure class="fig photo">
+                            <a href="https://aiseoul2026.com/kr/" target="_blank" rel="noopener noreferrer">
+                                <img src="../assets/moment/moment2.jpg" width="3264" height="1504"
+                                    alt="2026년 1월 30일, AI SEOUL 2026 행사 사진"
+                                    data-alt-ko="2026년 1월 30일, AI SEOUL 2026 행사 사진"
+                                    data-alt-en="January 30, 2026. A visit to AI SEOUL 2026">
+                            </a>
+                            <figcaption>
+                                <b>Figure 6.</b> <span translate="no">AI SEOUL 2026</span> · <span class="mono">2026-01-30</span><br>
+                                <span lang="ko">행사 참관 기록</span><span lang="en">Event visit</span>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </section>
+
+                <div class="cols cols-tight">
+                    <section class="sec" aria-labelledby="s10">
+                        <h2 class="sec-h" id="s10"><span class="num">10</span>Ordering Information</h2>
+                        <table class="ds-table order-table">
+                            <caption><b>Table 10-1.</b> <span lang="ko">연결 채널</span><span lang="en">Contact Channels</span></caption>
+                            <thead>
+                                <tr><th scope="col">CHANNEL</th><th scope="col">ADDRESS</th></tr>
+                            </thead>
+                            <tbody translate="no">
+                                <tr><th scope="row">GitHub</th><td><a href="https://github.com/yeonggyu1110" target="_blank" rel="noopener noreferrer">github.com/yeonggyu1110</a></td></tr>
+                                <tr><th scope="row">Discord</th><td><a href="https://discord.com/users/877104971265478676" target="_blank" rel="noopener noreferrer">discord.com/users/877104971265478676</a></td></tr>
+                                <tr><th scope="row">KakaoTalk</th><td><a href="https://open.kakao.com/me/yeonggyu1110" target="_blank" rel="noopener noreferrer">open.kakao.com/me/yeonggyu1110</a></td></tr>
+                                <tr><th scope="row">Instagram</th><td><a href="https://www.instagram.com/yeonggyu1110/" target="_blank" rel="noopener noreferrer">instagram.com/yeonggyu1110</a></td></tr>
+                                <tr><th scope="row">TETR.IO</th><td><a href="https://ch.tetr.io/u/cys1lent" target="_blank" rel="noopener noreferrer">ch.tetr.io/u/cys1lent</a></td></tr>
+                            </tbody>
+                        </table>
+                    </section>
+
+                    <section class="sec" aria-labelledby="s11">
+                        <h2 class="sec-h" id="s11"><span class="num">11</span>Revision History</h2>
+                        <table class="ds-table rev-table">
+                            <caption><b>Table 11-1.</b> Revision History</caption>
+                            <thead>
+                                <tr><th scope="col">DATE</th><th scope="col" class="c">REV</th><th scope="col">NOTES</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="mono">2026-12</td><td class="c mono b">E</td><td><span lang="ko">데이터시트 형식으로 개편 (이 문서)</span><span lang="en">Redesigned as a data sheet (this document)</span></td></tr>
+                                <tr><td class="mono">2026-12</td><td class="c mono">D</td><td><span lang="ko">스탯을 GitHub 실측값으로 전환</span><span lang="en">Stats switched to live GitHub values</span></td></tr>
+                                <tr><td class="mono">2026-03</td><td class="c mono">C</td><td><span lang="ko">프로젝트 아카이브 페이지 추가</span><span lang="en">Project archive page added</span></td></tr>
+                                <tr><td class="mono">2026-02</td><td class="c mono">B</td><td><span lang="ko">한국어 / 영어 전환 추가</span><span lang="en">Korean / English switching added</span></td></tr>
+                                <tr><td class="mono">2026-02</td><td class="c mono">A</td><td><span lang="ko">최초 공개: 터미널 UI 포트폴리오</span><span lang="en">Initial release: terminal-UI portfolio</span></td></tr>
+                            </tbody>
+                        </table>
+                    </section>
+                </div>
+
+                <aside class="notice" aria-labelledby="notice-h">
+                    <h2 class="notice-h" id="notice-h">IMPORTANT NOTICE</h2>
+                    <p>
+                        <span lang="ko">YG1110은 실제로 판매되는 반도체 부품이 아닙니다. 이 문서는 개발자 YeongGyu1110의 포트폴리오를 전자부품 데이터시트 형식으로
+                            구성한 것입니다. §5의 값은 GitHub 공개 데이터를 기준으로 하며, 프로젝트와 협업에 관한 문의는 §10의 채널로 받습니다.</span>
+                        <span lang="en">YG1110 is not a semiconductor part for sale. This document presents the portfolio of
+                            developer YeongGyu1110 in the form of an electronic component data sheet. Values in §5 are based on
+                            public GitHub data; questions about projects or collaboration are welcome through the channels in
+                            §10.</span>
+                    </p>
+                </aside>
+
+                <p class="eod" aria-hidden="true" translate="no">— END OF DOCUMENT —</p>
+            </div>
+
+            <footer class="run-foot" aria-hidden="true">
+                <span>© 2026 YeongGyu1110</span>
+                <span translate="no">yeonggyu1110.github.io/datasheet/</span>
+                <b>4</b>
+            </footer>
+        </section>
+    </main>
+
+    <script src="datasheet.js" defer></script>
+</body>
+
+</html>
